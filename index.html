@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NBA Forecast Lab · Tonight</title>
-<meta name="robots" content="noindex">
 <meta name="description" content="Daily NBA spread and total forecasts from an automated model, compared with the betting market and measured in public.">
 <meta property="og:title" content="NBA Forecast Lab — tonight's forecasts">
 <meta property="og:description" content="Daily NBA spread and total forecasts from an automated model, compared with the betting market and measured in public.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://evan-falke.github.io/nba-predictions/">
-<!--OG_IMAGE-->
+<meta property="og:image" content="https://evan-falke.github.io/nba-predictions/og.png?v=20261216T150249Z"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tonight's NBA games with the model's projected scores">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -15,11 +14,11 @@
 :root{color-scheme:light;--navy:#14243B;--navy2:#1E3352;--navy-line:#2C4466;--head-ink:#fff;--head-ink2:#A9B8CC;
 --bg:#F4F6FA;--card:#FFFFFF;--line:#E2E8F0;--grid:#EDF1F6;--ink:#14243B;--ink2:#5B6B80;
 --model:#225DB0;--market:#B95C26;--market-text:#A8531F;--good:#17684C;--bad:#A33B43;--amber:#7A5300;--amber-bg:#FFF4D6;
---tag-bg:#EEF3FA;--tag-line:#D7E2F1;--track:#E6EBF2;--good-bg:#E6F2EC;--muted-bg:#F1F4F8;--accent:#6FA3F0}
+--tag-bg:#EEF3FA;--tag-line:#D7E2F1;--badge-ink:#FFFFFF;--seg-on:#14243B;--seg-ink:#FFFFFF;--track:#E6EBF2;--good-bg:#E6F2EC;--muted-bg:#F1F4F8;--accent:#6FA3F0}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--navy:#0B1626;--navy2:#15253D;--navy-line:#2A3F5E;--head-ink2:#A9B8CC;
 --bg:#0E1622;--card:#162131;--line:#26354A;--grid:#1F2C3E;--ink:#E7EDF5;--ink2:#9AABBF;
---model:#6EA2EC;--market:#E08A55;--market-text:#EE9A66;--good:#5CC59A;--bad:#E57E86;--amber:#F2C66B;--amber-bg:#2E2510;
---tag-bg:#1D2C42;--tag-line:#2E4363;--track:#26354A;--good-bg:#143326;--muted-bg:#1D2A3B}}
+--model:#6299E8;--market:#DA8250;--market-text:#EE9A66;--good:#5CC59A;--bad:#E57E86;--amber:#F2C66B;--amber-bg:#2E2510;
+--tag-bg:#1D2C42;--tag-line:#2E4363;--badge-ink:#0B1626;--seg-on:#6299E8;--seg-ink:#0B1626;--track:#26354A;--good-bg:#143326;--muted-bg:#1D2A3B}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 font-feature-settings:"tnum" 1,"cv11" 1;-webkit-text-size-adjust:100%}
@@ -44,8 +43,8 @@ h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:0}.sub{color:var(
 h2{font-size:20px;margin:30px 0 6px;letter-spacing:-.01em}h3{font-size:15px;margin:0 0 2px}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:3px}
 .seg button{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;color:var(--ink2);background:none;border:0;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
-@media (prefers-color-scheme:dark){.seg button[aria-pressed="true"]{background:var(--model);color:#0B1626}
+.seg button[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-ink)}
+@media (prefers-color-scheme:dark){
 .chip,.bar i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}}
 .note{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--model);
 border-radius:10px;padding:11px 14px;font-size:14px;color:var(--ink2);margin-bottom:18px}
@@ -71,7 +70,7 @@ border-radius:10px;padding:11px 14px;font-size:14px;color:var(--ink2);margin-bot
 .strip svg{width:100%;height:48px;overflow:visible;display:block}
 .gfoot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:13px;color:var(--ink2)}
 .lean{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 0}.lean b{color:var(--ink)}
-.badge{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--good);color:#fff}
+.badge{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--good);color:var(--badge-ink)}
 .mini{display:inline-block;width:70px;height:6px;border-radius:4px;background:var(--track);position:relative;margin:0 4px}
 .mini i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--model)}.mini em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 .gfoot .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -106,16 +105,54 @@ footer.page{color:var(--ink2);font-size:12.5px;padding:26px 0 40px;display:flex;
 .step::before{counter-increment:s;content:counter(s);position:absolute;top:10px;right:12px;font-size:12px;font-weight:700;color:var(--model)}
 dl.defs{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;margin:10px 0}dl.defs dt{font-weight:600}dl.defs dd{margin:0;color:var(--ink2)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+/* charts */
+.fig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:18px;box-shadow:0 1px 2px rgba(20,36,59,.04);min-width:0}
+.fig h3{font-size:16px}.fig .cap{font-size:12.5px;color:var(--ink2);margin:2px 0 10px}
+.chart{display:block;width:100%;overflow:visible}
+.chart text{font-family:inherit;font-feature-settings:"tnum" 1}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--ink2);margin:0 0 6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.legend i.dot{width:10px;height:10px;border-radius:50%}.legend i.sq{width:10px;height:10px;border-radius:2px}
+.fig details{margin-top:8px;font-size:13px}.fig summary{cursor:pointer;color:var(--model);font-weight:600}
+.fig details .tablewrap{margin-top:8px;max-height:340px;overflow:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid2 .fig{margin-top:0}
+#tip{position:fixed;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 8px rgba(20,36,59,.15);
+border-radius:8px;padding:6px 9px;font-size:12.5px;display:none;z-index:30;max-width:260px}
+#tip .t{color:var(--ink2);margin-bottom:2px}#tip .r{display:flex;gap:8px;justify-content:space-between}#tip .r b{font-weight:600}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--ink2);gap:3px}
+.filters input,.filters select,.btn{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.btn{cursor:pointer;font-weight:600;color:var(--model)}
+.clv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:6px 0 10px}
+.clv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--ink2)}.clv b{display:block;color:var(--ink);font-size:16px}
+.placeholder{border-style:dashed;color:var(--ink2);text-align:center;padding:26px}
+/* games table + drawer */
+th.sort{cursor:pointer;user-select:none}th.sort button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;font-weight:600}
+th.sort[aria-sort="ascending"] button::after{content:" \2191"}th.sort[aria-sort="descending"] button::after{content:" \2193"}
+tr.click{cursor:pointer}tr.click:hover td,tr.click:focus td{background:var(--bg)}tr.click:focus{outline:2px solid var(--accent);outline-offset:-2px}
+.scrim{position:fixed;inset:0;background:rgba(11,22,38,.45);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--card);z-index:41;overflow-y:auto;padding:20px 22px 30px;
+border-left:1px solid var(--line);box-shadow:-4px 0 18px rgba(20,36,59,.12)}
+.drawer .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.drawer h2{margin:0;font-size:19px}
+.drawer .x{font:inherit;font-size:20px;line-height:1;background:none;border:1px solid var(--line);border-radius:8px;color:var(--ink);cursor:pointer;padding:4px 9px}
+.drawer h4{margin:18px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.drawer table{width:100%;font-size:13.5px}.drawer td,.drawer th{padding:6px 4px;border-bottom:1px solid var(--grid);text-align:right}
+.drawer td:first-child,.drawer th:first-child{text-align:left}.drawer thead th{color:var(--ink2);font-weight:600;font-size:12px}
+.drawer p{font-size:13.5px;margin:6px 0;color:var(--ink2)}.drawer p b{color:var(--ink)}
+.skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--card);color:var(--model);padding:8px 12px;border-radius:8px;font-weight:600}
+.skip:focus{top:12px}
 [hidden]{display:none!important}
 abbr[title],.tip{text-decoration:underline dotted var(--ink2);text-underline-offset:3px;cursor:help}.lean .tip{text-decoration:none}
+@media (max-width:1000px){.row3{grid-template-columns:1fr 1fr}.row3>#scorecard{grid-column:1/-1}}
 @media (max-width:700px){.wrap{padding:0 16px}.top .row{flex-direction:column;align-items:flex-start}.status{justify-content:flex-start}
 nav{overflow-x:auto;scrollbar-width:none;gap:0;margin:0 -7px}nav a{padding:10px 7px 12px;white-space:nowrap;font-size:13.5px}h1{font-size:24px}
 .games{grid-template-columns:1fr}.row3,.two{grid-template-columns:1fr}.card{padding:16px}.score .n{font-size:28px}
 .strip{grid-template-columns:56px 1fr}.strip .v{grid-column:1/-1;text-align:left;display:flex;gap:8px;padding-left:68px}.strip .v b{display:inline}
 .note{flex-wrap:wrap}.note a{margin-left:0}.ghead{flex-direction:column;align-items:flex-start;gap:6px}
-dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
+dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}.grid2{grid-template-columns:1fr}.fig{padding:14px}}
 </style></head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
  <div class="row">
   <div class="brand"><div class="logo" aria-hidden="true">FL</div><div><b>NBA Forecast Lab</b><small>Automated game forecasts · built by Evan Falke</small></div></div>
@@ -160,7 +197,10 @@ dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
 <footer class="page"><span>Research only, not betting advice. Data: ESPN, NBA injury reports, The Odds API.</span><span id="built"></span></footer>
 </main>
 
-<script id="payload" type="application/json">{"meta":{"built_utc":"2026-12-16T03:37:42Z","run_type":"close","run_utc":"2026-12-16T03:36:57Z","game_date":"2026-12-15","season":"2026-27","model_version":"V1","model_finalised":"2026-12-13","workbook_check":"pass","stale_after_hours":18,"break_even":0.5238,"min_gap_pts":{"spread":2.0,"total":3.0},"next_game_date":null,"params":{"half_life_days":45.0,"hca_pts":2.0,"b2b_penalty_pts":3.0,"market_blend":0.35,"market_blend_total":0.75,"play_prob_questionable":0.626,"play_prob_probable":0.94}},"games":[{"game_id":"401910115","tip_utc":"2026-12-16T01:00:00Z","status":"live","away":{"code":"SAS","name":"San Antonio","color":"#8A8D8F"},"home":{"code":"CLE","name":"Cleveland","color":"#860038"},"model":{"home_spread":6.8,"total":226.7,"home_win_prob":0.307,"proj_home":109.9,"proj_away":116.8,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":4.5,"total":222.5,"source":"consensus","snapshot":"pretip","snapshot_utc":"2026-12-15T23:57:57Z"},"leans":[{"market":"spread","side":"SAS","line":-4.5,"gap_pts":2.3,"cover_prob":0.506,"expected_return":-0.034,"price":-110.0,"book":"betmgm","logged":{"side":"SAS","line":-4.5,"price":-110.0,"book":"betmgm","run":"morning","logged_utc":"2026-12-15T15:51Z"},"type":"lean"},{"market":"total","side":"Over","line":222.5,"gap_pts":4.2,"cover_prob":0.5,"expected_return":-0.0455,"price":null,"book":null,"logged":{"side":"Over","line":223.5,"price":-105.0,"book":"betmgm","run":"pretip","logged_utc":"2026-12-15T23:15Z"},"type":"lean"}],"result":null},{"game_id":"401910116","tip_utc":"2026-12-16T04:00:00Z","status":"scheduled","away":{"code":"DEN","name":"Denver","color":"#0E2240"},"home":{"code":"POR","name":"Portland","color":"#E03A3E"},"model":{"home_spread":-0.2,"total":230.8,"home_win_prob":0.507,"proj_home":115.5,"proj_away":115.3,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":2.0,"total":234.5,"source":"consensus","snapshot":"pretip","snapshot_utc":"2026-12-16T03:36:57Z"},"leans":[{"market":"spread","side":"POR","line":2.0,"gap_pts":2.2,"cover_prob":0.504,"expected_return":-0.0383,"price":null,"book":null,"logged":{"side":"POR","line":1.5,"price":-104.0,"book":"fanduel","run":"pretip","logged_utc":"2026-12-15T23:15Z"},"type":"lean"},{"market":"total","side":"Under","line":234.5,"gap_pts":3.7,"cover_prob":0.5,"expected_return":-0.0455,"price":-102.0,"book":"lowvig","logged":{"side":"Under","line":234.5,"price":-102.0,"book":"lowvig","run":"pretip","logged_utc":"2026-12-15T23:15Z"},"type":"lean"}],"result":null}],"track_record":{"season":"2026-27","summary":{"games":381,"model_mae":11.23,"close_mae":10.84,"gap":0.39,"model_side_cover_rate":0.451,"hypothetical_units":-53.5},"seasons":[{"season":"2021-22","use":"tuned","games":1323,"model_mae":11.08,"close_mae":10.7},{"season":"2022-23","use":"tuned","games":1320,"model_mae":10.1,"close_mae":9.82},{"season":"2023-24","use":"tuned","games":1319,"model_mae":10.99,"close_mae":10.65},{"season":"2024-25","use":"validation","games":1320,"model_mae":11.01,"close_mae":10.64},{"season":"2025-26","use":"test","games":1322,"model_mae":11.48,"close_mae":11.01},{"season":"2026-27","use":"replay","games":381,"model_mae":11.23,"close_mae":10.84}],"by_disagreement":[{"bucket":"0-1","n":122,"decided":122,"model_side_cover_rate":0.434},{"bucket":"1-2","n":88,"decided":88,"model_side_cover_rate":0.455},{"bucket":"2-3","n":68,"decided":68,"model_side_cover_rate":0.485},{"bucket":"3+","n":103,"decided":103,"model_side_cover_rate":0.447}],"rolling":[{"date":"2026-11-02","model_mae_100":11.95,"close_mae_100":11.21},{"date":"2026-11-02","model_mae_100":11.9,"close_mae_100":11.12},{"date":"2026-11-02","model_mae_100":11.89,"close_mae_100":11.13},{"date":"2026-11-02","model_mae_100":11.82,"close_mae_100":11.08},{"date":"2026-11-02","model_mae_100":11.6,"close_mae_100":10.94},{"date":"2026-11-02","model_mae_100":11.39,"close_mae_100":10.79},{"date":"2026-11-02","model_mae_100":11.37,"close_mae_100":10.7},{"date":"2026-11-02","model_mae_100":11.45,"close_mae_100":10.82},{"date":"2026-11-04","model_mae_100":11.51,"close_mae_100":10.85},{"date":"2026-11-04","model_mae_100":11.26,"close_mae_100":10.66},{"date":"2026-11-04","model_mae_100":11.15,"close_mae_100":10.53},{"date":"2026-11-04","model_mae_100":11.19,"close_mae_100":10.66},{"date":"2026-11-04","model_mae_100":11.26,"close_mae_100":10.76},{"date":"2026-11-04","model_mae_100":11.03,"close_mae_100":10.48},{"date":"2026-11-04","model_mae_100":10.93,"close_mae_100":10.3},{"date":"2026-11-04","model_mae_100":10.91,"close_mae_100":10.29},{"date":"2026-11-04","model_mae_100":10.98,"close_mae_100":10.42},{"date":"2026-11-04","model_mae_100":11.13,"close_mae_100":10.55},{"date":"2026-11-04","model_mae_100":11.22,"close_mae_100":10.57},{"date":"2026-11-04","model_mae_100":10.81,"close_mae_100":10.24},{"date":"2026-11-04","model_mae_100":10.63,"close_mae_100":10.01},{"date":"2026-11-04","model_mae_100":10.42,"close_mae_100":9.83},{"date":"2026-11-05","model_mae_100":10.51,"close_mae_100":9.94},{"date":"2026-11-05","model_mae_100":10.52,"close_mae_100":9.96},{"date":"2026-11-06","model_mae_100":10.42,"close_mae_100":9.89},{"date":"2026-11-06","model_mae_100":10.75,"close_mae_100":10.17},{"date":"2026-11-06","model_mae_100":10.94,"close_mae_100":10.36},{"date":"2026-11-06","model_mae_100":10.95,"close_mae_100":10.41},{"date":"2026-11-06","model_mae_100":11.25,"close_mae_100":10.66},{"date":"2026-11-06","model_mae_100":11.3,"close_mae_100":10.67},{"date":"2026-11-06","model_mae_100":11.26,"close_mae_100":10.62},{"date":"2026-11-06","model_mae_100":11.26,"close_mae_100":10.63},{"date":"2026-11-06","model_mae_100":11.19,"close_mae_100":10.6},{"date":"2026-11-07","model_mae_100":11.15,"close_mae_100":10.58},{"date":"2026-11-07","model_mae_100":11.12,"close_mae_100":10.6},{"date":"2026-11-07","model_mae_100":11.21,"close_mae_100":10.62},{"date":"2026-11-07","model_mae_100":11.41,"close_mae_100":10.88},{"date":"2026-11-07","model_mae_100":11.4,"close_mae_100":10.86},{"date":"2026-11-07","model_mae_100":11.25,"close_mae_100":10.74},{"date":"2026-11-07","model_mae_100":11.28,"close_mae_100":10.75},{"date":"2026-11-08","model_mae_100":11.09,"close_mae_100":10.59},{"date":"2026-11-08","model_mae_100":11.16,"close_mae_100":10.63},{"date":"2026-11-08","model_mae_100":11.06,"close_mae_100":10.54},{"date":"2026-11-08","model_mae_100":11.23,"close_mae_100":10.76},{"date":"2026-11-08","model_mae_100":11.3,"close_mae_100":10.78},{"date":"2026-11-08","model_mae_100":11.42,"close_mae_100":10.94},{"date":"2026-11-08","model_mae_100":11.19,"close_mae_100":10.79},{"date":"2026-11-09","model_mae_100":11.19,"close_mae_100":10.8},{"date":"2026-11-09","model_mae_100":11.29,"close_mae_100":10.89},{"date":"2026-11-09","model_mae_100":11.27,"close_mae_100":10.88},{"date":"2026-11-09","model_mae_100":11.39,"close_mae_100":10.97},{"date":"2026-11-09","model_mae_100":11.42,"close_mae_100":10.95},{"date":"2026-11-09","model_mae_100":11.19,"close_mae_100":10.74},{"date":"2026-11-09","model_mae_100":11.24,"close_mae_100":10.78},{"date":"2026-11-09","model_mae_100":11.51,"close_mae_100":11.09},{"date":"2026-11-10","model_mae_100":11.56,"close_mae_100":11.19},{"date":"2026-11-10","model_mae_100":11.66,"close_mae_100":11.31},{"date":"2026-11-10","model_mae_100":11.7,"close_mae_100":11.36},{"date":"2026-11-10","model_mae_100":11.7,"close_mae_100":11.38},{"date":"2026-11-10","model_mae_100":11.71,"close_mae_100":11.39},{"date":"2026-11-10","model_mae_100":11.91,"close_mae_100":11.58},{"date":"2026-11-11","model_mae_100":11.74,"close_mae_100":11.43},{"date":"2026-11-11","model_mae_100":11.86,"close_mae_100":11.54},{"date":"2026-11-11","model_mae_100":11.65,"close_mae_100":11.31},{"date":"2026-11-11","model_mae_100":11.64,"close_mae_100":11.33},{"date":"2026-11-11","model_mae_100":11.59,"close_mae_100":11.26},{"date":"2026-11-11","model_mae_100":11.56,"close_mae_100":11.22},{"date":"2026-11-11","model_mae_100":11.62,"close_mae_100":11.3},{"date":"2026-11-11","model_mae_100":11.54,"close_mae_100":11.23},{"date":"2026-11-11","model_mae_100":11.55,"close_mae_100":11.22},{"date":"2026-11-11","model_mae_100":11.56,"close_mae_100":11.24},{"date":"2026-11-12","model_mae_100":11.35,"close_mae_100":10.99},{"date":"2026-11-12","model_mae_100":11.24,"close_mae_100":10.88},{"date":"2026-11-12","model_mae_100":11.57,"close_mae_100":11.21},{"date":"2026-11-12","model_mae_100":11.51,"close_mae_100":11.15},{"date":"2026-11-13","model_mae_100":11.56,"close_mae_100":11.16},{"date":"2026-11-13","model_mae_100":11.44,"close_mae_100":11.05},{"date":"2026-11-13","model_mae_100":11.41,"close_mae_100":11.03},{"date":"2026-11-13","model_mae_100":11.44,"close_mae_100":11.07},{"date":"2026-11-13","model_mae_100":11.52,"close_mae_100":11.15},{"date":"2026-11-13","model_mae_100":11.45,"close_mae_100":11.04},{"date":"2026-11-13","model_mae_100":11.66,"close_mae_100":11.27},{"date":"2026-11-13","model_mae_100":11.52,"close_mae_100":11.14},{"date":"2026-11-13","model_mae_100":11.54,"close_mae_100":11.18},{"date":"2026-11-14","model_mae_100":11.28,"close_mae_100":10.95},{"date":"2026-11-14","model_mae_100":11.21,"close_mae_100":10.9},{"date":"2026-11-14","model_mae_100":11.28,"close_mae_100":10.98},{"date":"2026-11-14","model_mae_100":11.37,"close_mae_100":11.1},{"date":"2026-11-14","model_mae_100":11.47,"close_mae_100":11.19},{"date":"2026-11-15","model_mae_100":11.42,"close_mae_100":11.15},{"date":"2026-11-15","model_mae_100":11.33,"close_mae_100":11.08},{"date":"2026-11-15","model_mae_100":11.3,"close_mae_100":11.04},{"date":"2026-11-15","model_mae_100":11.36,"close_mae_100":11.08},{"date":"2026-11-15","model_mae_100":11.56,"close_mae_100":11.21},{"date":"2026-11-15","model_mae_100":11.28,"close_mae_100":10.94},{"date":"2026-11-15","model_mae_100":11.39,"close_mae_100":11.07},{"date":"2026-11-15","model_mae_100":11.38,"close_mae_100":11.07},{"date":"2026-11-15","model_mae_100":11.38,"close_mae_100":11.05},{"date":"2026-11-16","model_mae_100":11.48,"close_mae_100":11.15},{"date":"2026-11-16","model_mae_100":11.26,"close_mae_100":10.95},{"date":"2026-11-16","model_mae_100":11.22,"close_mae_100":11.01},{"date":"2026-11-16","model_mae_100":11.27,"close_mae_100":11.07},{"date":"2026-11-16","model_mae_100":11.36,"close_mae_100":11.15},{"date":"2026-11-16","model_mae_100":11.34,"close_mae_100":11.15},{"date":"2026-11-16","model_mae_100":11.53,"close_mae_100":11.27},{"date":"2026-11-16","model_mae_100":11.73,"close_mae_100":11.48},{"date":"2026-11-17","model_mae_100":11.72,"close_mae_100":11.54},{"date":"2026-11-17","model_mae_100":11.56,"close_mae_100":11.38},{"date":"2026-11-17","model_mae_100":11.63,"close_mae_100":11.51},{"date":"2026-11-17","model_mae_100":11.6,"close_mae_100":11.4},{"date":"2026-11-17","model_mae_100":11.86,"close_mae_100":11.65},{"date":"2026-11-18","model_mae_100":11.79,"close_mae_100":11.59},{"date":"2026-11-18","model_mae_100":11.68,"close_mae_100":11.48},{"date":"2026-11-18","model_mae_100":11.59,"close_mae_100":11.43},{"date":"2026-11-18","model_mae_100":11.63,"close_mae_100":11.51},{"date":"2026-11-18","model_mae_100":11.89,"close_mae_100":11.78},{"date":"2026-11-18","model_mae_100":11.86,"close_mae_100":11.69},{"date":"2026-11-18","model_mae_100":11.73,"close_mae_100":11.63},{"date":"2026-11-18","model_mae_100":11.74,"close_mae_100":11.64},{"date":"2026-11-18","model_mae_100":11.69,"close_mae_100":11.59},{"date":"2026-11-18","model_mae_100":11.86,"close_mae_100":11.75},{"date":"2026-11-18","model_mae_100":12.1,"close_mae_100":11.93},{"date":"2026-11-18","model_mae_100":12.13,"close_mae_100":11.95},{"date":"2026-11-19","model_mae_100":12.22,"close_mae_100":12.01},{"date":"2026-11-19","model_mae_100":12.19,"close_mae_100":12.0},{"date":"2026-11-19","model_mae_100":11.91,"close_mae_100":11.73},{"date":"2026-11-19","model_mae_100":11.7,"close_mae_100":11.5},{"date":"2026-11-20","model_mae_100":11.71,"close_mae_100":11.51},{"date":"2026-11-20","model_mae_100":11.43,"close_mae_100":11.29},{"date":"2026-11-20","model_mae_100":11.34,"close_mae_100":11.21},{"date":"2026-11-20","model_mae_100":11.43,"close_mae_100":11.28},{"date":"2026-11-20","model_mae_100":11.46,"close_mae_100":11.32},{"date":"2026-11-20","model_mae_100":11.51,"close_mae_100":11.35},{"date":"2026-11-20","model_mae_100":11.54,"close_mae_100":11.37},{"date":"2026-11-20","model_mae_100":11.57,"close_mae_100":11.44},{"date":"2026-11-20","model_mae_100":11.6,"close_mae_100":11.49},{"date":"2026-11-21","model_mae_100":11.42,"close_mae_100":11.31},{"date":"2026-11-21","model_mae_100":11.41,"close_mae_100":11.33},{"date":"2026-11-21","model_mae_100":11.36,"close_mae_100":11.29},{"date":"2026-11-21","model_mae_100":11.24,"close_mae_100":11.16},{"date":"2026-11-21","model_mae_100":11.25,"close_mae_100":11.16},{"date":"2026-11-21","model_mae_100":11.32,"close_mae_100":11.16},{"date":"2026-11-22","model_mae_100":11.43,"close_mae_100":11.26},{"date":"2026-11-22","model_mae_100":11.27,"close_mae_100":11.02},{"date":"2026-11-22","model_mae_100":11.43,"close_mae_100":11.2},{"date":"2026-11-22","model_mae_100":11.29,"close_mae_100":11.06},{"date":"2026-11-22","model_mae_100":11.28,"close_mae_100":11.01},{"date":"2026-11-22","model_mae_100":11.2,"close_mae_100":10.89},{"date":"2026-11-22","model_mae_100":11.08,"close_mae_100":10.78},{"date":"2026-11-23","model_mae_100":11.08,"close_mae_100":10.8},{"date":"2026-11-23","model_mae_100":11.06,"close_mae_100":10.81},{"date":"2026-11-23","model_mae_100":11.13,"close_mae_100":10.89},{"date":"2026-11-23","model_mae_100":11.24,"close_mae_100":10.99},{"date":"2026-11-23","model_mae_100":11.18,"close_mae_100":10.98},{"date":"2026-11-23","model_mae_100":10.98,"close_mae_100":10.8},{"date":"2026-11-23","model_mae_100":10.83,"close_mae_100":10.63},{"date":"2026-11-23","model_mae_100":10.64,"close_mae_100":10.44},{"date":"2026-11-23","model_mae_100":10.44,"close_mae_100":10.26},{"date":"2026-11-23","model_mae_100":10.47,"close_mae_100":10.31},{"date":"2026-11-24","model_mae_100":10.6,"close_mae_100":10.51},{"date":"2026-11-24","model_mae_100":10.41,"close_mae_100":10.34},{"date":"2026-11-24","model_mae_100":10.55,"close_mae_100":10.51},{"date":"2026-11-25","model_mae_100":10.49,"close_mae_100":10.47},{"date":"2026-11-25","model_mae_100":10.51,"close_mae_100":10.53},{"date":"2026-11-25","model_mae_100":10.55,"close_mae_100":10.57},{"date":"2026-11-25","model_mae_100":10.57,"close_mae_100":10.65},{"date":"2026-11-25","model_mae_100":10.63,"close_mae_100":10.72},{"date":"2026-11-25","model_mae_100":10.31,"close_mae_100":10.44},{"date":"2026-11-25","model_mae_100":10.25,"close_mae_100":10.37},{"date":"2026-11-25","model_mae_100":10.32,"close_mae_100":10.47},{"date":"2026-11-25","model_mae_100":10.29,"close_mae_100":10.48},{"date":"2026-11-27","model_mae_100":10.31,"close_mae_100":10.5},{"date":"2026-11-27","model_mae_100":10.26,"close_mae_100":10.49},{"date":"2026-11-27","model_mae_100":10.13,"close_mae_100":10.36},{"date":"2026-11-27","model_mae_100":10.29,"close_mae_100":10.49},{"date":"2026-11-27","model_mae_100":10.28,"close_mae_100":10.5},{"date":"2026-11-27","model_mae_100":10.34,"close_mae_100":10.56},{"date":"2026-11-27","model_mae_100":10.33,"close_mae_100":10.55},{"date":"2026-11-27","model_mae_100":10.22,"close_mae_100":10.44},{"date":"2026-11-27","model_mae_100":10.01,"close_mae_100":10.2},{"date":"2026-11-27","model_mae_100":9.95,"close_mae_100":10.14},{"date":"2026-11-27","model_mae_100":9.81,"close_mae_100":10.02},{"date":"2026-11-28","model_mae_100":10.0,"close_mae_100":10.18},{"date":"2026-11-28","model_mae_100":10.01,"close_mae_100":10.19},{"date":"2026-11-28","model_mae_100":10.04,"close_mae_100":10.17},{"date":"2026-11-28","model_mae_100":10.12,"close_mae_100":10.2},{"date":"2026-11-28","model_mae_100":10.17,"close_mae_100":10.2},{"date":"2026-11-29","model_mae_100":10.16,"close_mae_100":10.09},{"date":"2026-11-29","model_mae_100":10.04,"close_mae_100":9.99},{"date":"2026-11-29","model_mae_100":10.15,"close_mae_100":10.1},{"date":"2026-11-29","model_mae_100":10.16,"close_mae_100":10.12},{"date":"2026-11-29","model_mae_100":10.26,"close_mae_100":10.16},{"date":"2026-11-29","model_mae_100":10.47,"close_mae_100":10.39},{"date":"2026-11-29","model_mae_100":10.33,"close_mae_100":10.32},{"date":"2026-11-29","model_mae_100":10.44,"close_mae_100":10.41},{"date":"2026-11-29","model_mae_100":10.3,"close_mae_100":10.23},{"date":"2026-11-29","model_mae_100":10.35,"close_mae_100":10.3},{"date":"2026-11-30","model_mae_100":10.3,"close_mae_100":10.29},{"date":"2026-11-30","model_mae_100":10.22,"close_mae_100":10.19},{"date":"2026-11-30","model_mae_100":10.21,"close_mae_100":10.18},{"date":"2026-11-30","model_mae_100":10.17,"close_mae_100":10.06},{"date":"2026-11-30","model_mae_100":10.3,"close_mae_100":10.21},{"date":"2026-11-30","model_mae_100":10.29,"close_mae_100":10.17},{"date":"2026-11-30","model_mae_100":10.34,"close_mae_100":10.18},{"date":"2026-12-01","model_mae_100":10.31,"close_mae_100":10.12},{"date":"2026-12-01","model_mae_100":10.19,"close_mae_100":9.93},{"date":"2026-12-01","model_mae_100":10.16,"close_mae_100":9.88},{"date":"2026-12-01","model_mae_100":10.25,"close_mae_100":9.99},{"date":"2026-12-01","model_mae_100":10.07,"close_mae_100":9.78},{"date":"2026-12-01","model_mae_100":10.17,"close_mae_100":9.92},{"date":"2026-12-01","model_mae_100":9.95,"close_mae_100":9.75},{"date":"2026-12-01","model_mae_100":10.01,"close_mae_100":9.76},{"date":"2026-12-02","model_mae_100":9.97,"close_mae_100":9.73},{"date":"2026-12-02","model_mae_100":10.06,"close_mae_100":9.93},{"date":"2026-12-02","model_mae_100":10.06,"close_mae_100":9.89},{"date":"2026-12-02","model_mae_100":9.82,"close_mae_100":9.67},{"date":"2026-12-02","model_mae_100":9.9,"close_mae_100":9.74},{"date":"2026-12-02","model_mae_100":9.85,"close_mae_100":9.68},{"date":"2026-12-02","model_mae_100":9.95,"close_mae_100":9.77},{"date":"2026-12-02","model_mae_100":9.95,"close_mae_100":9.76},{"date":"2026-12-02","model_mae_100":9.78,"close_mae_100":9.61},{"date":"2026-12-02","model_mae_100":9.67,"close_mae_100":9.51},{"date":"2026-12-02","model_mae_100":9.57,"close_mae_100":9.43},{"date":"2026-12-03","model_mae_100":9.4,"close_mae_100":9.27},{"date":"2026-12-03","model_mae_100":9.49,"close_mae_100":9.34},{"date":"2026-12-03","model_mae_100":9.47,"close_mae_100":9.34},{"date":"2026-12-04","model_mae_100":9.49,"close_mae_100":9.41},{"date":"2026-12-04","model_mae_100":9.44,"close_mae_100":9.36},{"date":"2026-12-05","model_mae_100":9.56,"close_mae_100":9.4},{"date":"2026-12-05","model_mae_100":9.73,"close_mae_100":9.55},{"date":"2026-12-06","model_mae_100":9.67,"close_mae_100":9.47},{"date":"2026-12-06","model_mae_100":9.86,"close_mae_100":9.65},{"date":"2026-12-06","model_mae_100":9.94,"close_mae_100":9.74},{"date":"2026-12-06","model_mae_100":10.02,"close_mae_100":9.81},{"date":"2026-12-06","model_mae_100":9.99,"close_mae_100":9.75},{"date":"2026-12-06","model_mae_100":9.92,"close_mae_100":9.68},{"date":"2026-12-06","model_mae_100":9.84,"close_mae_100":9.61},{"date":"2026-12-07","model_mae_100":10.16,"close_mae_100":9.83},{"date":"2026-12-07","model_mae_100":10.15,"close_mae_100":9.78},{"date":"2026-12-07","model_mae_100":10.39,"close_mae_100":10.03},{"date":"2026-12-07","model_mae_100":10.37,"close_mae_100":10.02},{"date":"2026-12-08","model_mae_100":10.29,"close_mae_100":9.97},{"date":"2026-12-08","model_mae_100":10.32,"close_mae_100":9.93},{"date":"2026-12-10","model_mae_100":10.28,"close_mae_100":9.94},{"date":"2026-12-10","model_mae_100":10.16,"close_mae_100":9.83},{"date":"2026-12-10","model_mae_100":10.2,"close_mae_100":9.86},{"date":"2026-12-10","model_mae_100":10.2,"close_mae_100":9.92},{"date":"2026-12-10","model_mae_100":10.67,"close_mae_100":10.39},{"date":"2026-12-10","model_mae_100":10.68,"close_mae_100":10.33},{"date":"2026-12-10","model_mae_100":10.86,"close_mae_100":10.45},{"date":"2026-12-10","model_mae_100":10.96,"close_mae_100":10.56},{"date":"2026-12-10","model_mae_100":10.96,"close_mae_100":10.54},{"date":"2026-12-10","model_mae_100":10.96,"close_mae_100":10.52},{"date":"2026-12-10","model_mae_100":10.9,"close_mae_100":10.41},{"date":"2026-12-10","model_mae_100":10.86,"close_mae_100":10.4},{"date":"2026-12-10","model_mae_100":11.2,"close_mae_100":10.72},{"date":"2026-12-11","model_mae_100":11.32,"close_mae_100":10.83},{"date":"2026-12-12","model_mae_100":11.55,"close_mae_100":11.06},{"date":"2026-12-12","model_mae_100":11.57,"close_mae_100":11.03},{"date":"2026-12-12","model_mae_100":11.6,"close_mae_100":11.01},{"date":"2026-12-12","model_mae_100":11.67,"close_mae_100":11.1},{"date":"2026-12-12","model_mae_100":11.47,"close_mae_100":10.88},{"date":"2026-12-12","model_mae_100":11.49,"close_mae_100":10.9},{"date":"2026-12-12","model_mae_100":11.56,"close_mae_100":10.92},{"date":"2026-12-12","model_mae_100":11.49,"close_mae_100":10.86},{"date":"2026-12-13","model_mae_100":11.41,"close_mae_100":10.79},{"date":"2026-12-13","model_mae_100":11.34,"close_mae_100":10.71},{"date":"2026-12-13","model_mae_100":11.4,"close_mae_100":10.78},{"date":"2026-12-13","model_mae_100":11.55,"close_mae_100":10.93},{"date":"2026-12-13","model_mae_100":11.55,"close_mae_100":10.87},{"date":"2026-12-13","model_mae_100":11.59,"close_mae_100":10.85},{"date":"2026-12-14","model_mae_100":11.63,"close_mae_100":10.89},{"date":"2026-12-14","model_mae_100":11.72,"close_mae_100":10.94},{"date":"2026-12-14","model_mae_100":11.8,"close_mae_100":11.08},{"date":"2026-12-14","model_mae_100":11.82,"close_mae_100":11.17},{"date":"2026-12-14","model_mae_100":11.75,"close_mae_100":11.1},{"date":"2026-12-14","model_mae_100":11.74,"close_mae_100":11.1},{"date":"2026-12-14","model_mae_100":11.71,"close_mae_100":11.06},{"date":"2026-12-14","model_mae_100":11.76,"close_mae_100":11.1},{"date":"2026-12-14","model_mae_100":11.89,"close_mae_100":11.23},{"date":"2026-12-14","model_mae_100":11.87,"close_mae_100":11.22},{"date":"2026-12-14","model_mae_100":11.73,"close_mae_100":11.09}],"errors":[{"bin":-52.0,"model_n":1,"close_n":0},{"bin":-50.0,"model_n":0,"close_n":0},{"bin":-48.0,"model_n":0,"close_n":0},{"bin":-46.0,"model_n":0,"close_n":1},{"bin":-44.0,"model_n":0,"close_n":0},{"bin":-42.0,"model_n":0,"close_n":0},{"bin":-40.0,"model_n":1,"close_n":0},{"bin":-38.0,"model_n":0,"close_n":1},{"bin":-36.0,"model_n":0,"close_n":0},{"bin":-34.0,"model_n":3,"close_n":0},{"bin":-32.0,"model_n":3,"close_n":2},{"bin":-30.0,"model_n":3,"close_n":4},{"bin":-28.0,"model_n":3,"close_n":7},{"bin":-26.0,"model_n":3,"close_n":0},{"bin":-24.0,"model_n":4,"close_n":5},{"bin":-22.0,"model_n":6,"close_n":9},{"bin":-20.0,"model_n":9,"close_n":5},{"bin":-18.0,"model_n":8,"close_n":7},{"bin":-16.0,"model_n":9,"close_n":9},{"bin":-14.0,"model_n":18,"close_n":15},{"bin":-12.0,"model_n":19,"close_n":15},{"bin":-10.0,"model_n":25,"close_n":30},{"bin":-8.0,"model_n":26,"close_n":23},{"bin":-6.0,"model_n":22,"close_n":19},{"bin":-4.0,"model_n":18,"close_n":19},{"bin":-2.0,"model_n":23,"close_n":30},{"bin":0.0,"model_n":25,"close_n":24},{"bin":2.0,"model_n":21,"close_n":23},{"bin":4.0,"model_n":20,"close_n":21},{"bin":6.0,"model_n":15,"close_n":14},{"bin":8.0,"model_n":11,"close_n":17},{"bin":10.0,"model_n":15,"close_n":12},{"bin":12.0,"model_n":11,"close_n":6},{"bin":14.0,"model_n":7,"close_n":12},{"bin":16.0,"model_n":8,"close_n":7},{"bin":18.0,"model_n":12,"close_n":12},{"bin":20.0,"model_n":6,"close_n":4},{"bin":22.0,"model_n":3,"close_n":5},{"bin":24.0,"model_n":6,"close_n":10},{"bin":26.0,"model_n":5,"close_n":4},{"bin":28.0,"model_n":4,"close_n":2},{"bin":30.0,"model_n":0,"close_n":0},{"bin":32.0,"model_n":3,"close_n":3},{"bin":34.0,"model_n":2,"close_n":1},{"bin":36.0,"model_n":1,"close_n":1},{"bin":38.0,"model_n":0,"close_n":0},{"bin":40.0,"model_n":1,"close_n":1},{"bin":42.0,"model_n":0,"close_n":0},{"bin":44.0,"model_n":0,"close_n":0},{"bin":46.0,"model_n":0,"close_n":1},{"bin":48.0,"model_n":1,"close_n":0}],"units":[{"date":"2026-10-20","games":3,"units":-1.07},{"date":"2026-10-21","games":14,"units":-4.48},{"date":"2026-10-22","games":16,"units":-6.48},{"date":"2026-10-23","games":28,"units":-7.04},{"date":"2026-10-24","games":36,"units":-5.51},{"date":"2026-10-25","games":43,"units":-6.79},{"date":"2026-10-26","games":52,"units":-6.22},{"date":"2026-10-27","games":56,"units":-10.22},{"date":"2026-10-28","games":68,"units":-14.54},{"date":"2026-10-29","games":71,"units":-13.68},{"date":"2026-10-30","games":81,"units":-14.16},{"date":"2026-10-31","games":88,"units":-17.34},{"date":"2026-11-01","games":92,"units":-19.49},{"date":"2026-11-02","games":107,"units":-24.96},{"date":"2026-11-04","games":121,"units":-25.78},{"date":"2026-11-05","games":123,"units":-25.91},{"date":"2026-11-06","games":132,"units":-27.26},{"date":"2026-11-07","games":139,"units":-28.49},{"date":"2026-11-08","games":146,"units":-24.0},{"date":"2026-11-09","games":154,"units":-24.37},{"date":"2026-11-10","games":160,"units":-24.75},{"date":"2026-11-11","games":170,"units":-28.94},{"date":"2026-11-12","games":174,"units":-29.17},{"date":"2026-11-13","games":183,"units":-32.47},{"date":"2026-11-14","games":188,"units":-29.83},{"date":"2026-11-15","games":197,"units":-33.14},{"date":"2026-11-16","games":205,"units":-33.44},{"date":"2026-11-17","games":210,"units":-34.52},{"date":"2026-11-18","games":222,"units":-35.21},{"date":"2026-11-19","games":226,"units":-35.39},{"date":"2026-11-20","games":235,"units":-38.63},{"date":"2026-11-21","games":241,"units":-38.96},{"date":"2026-11-22","games":248,"units":-38.29},{"date":"2026-11-23","games":258,"units":-32.92},{"date":"2026-11-24","games":261,"units":-30.25},{"date":"2026-11-25","games":270,"units":-26.06},{"date":"2026-11-27","games":281,"units":-31.45},{"date":"2026-11-28","games":286,"units":-30.78},{"date":"2026-11-29","games":296,"units":-35.1},{"date":"2026-11-30","games":303,"units":-36.39},{"date":"2026-12-01","games":311,"units":-40.61},{"date":"2026-12-02","games":322,"units":-38.38},{"date":"2026-12-03","games":325,"units":-41.38},{"date":"2026-12-04","games":327,"units":-41.51},{"date":"2026-12-05","games":329,"units":-43.51},{"date":"2026-12-06","games":336,"units":-48.61},{"date":"2026-12-07","games":340,"units":-50.75},{"date":"2026-12-08","games":342,"units":-52.75},{"date":"2026-12-10","games":355,"units":-56.15},{"date":"2026-12-11","games":356,"units":-55.2},{"date":"2026-12-12","games":364,"units":-55.53},{"date":"2026-12-13","games":370,"units":-55.9},{"date":"2026-12-14","games":381,"units":-53.5}]},"paper_forecasts":[{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910098","game":"BOS @ BKN","market":"spread","side":"BOS","line":-7.5,"price":-105.0,"book":"draftkings","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910100","game":"DET @ IND","market":"total","side":"Over","line":218.5,"price":-105.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910102","game":"LAC @ SAS","market":"spread","side":"SAS","line":-7.5,"price":-101.0,"book":"lowvig","close_line":null,"clv_pts":null,"result":"L","type":"lean"},{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910103","game":"NOP @ SAC","market":"spread","side":"SAC","line":4.5,"price":-101.0,"book":"lowvig","close_line":5.25,"clv_pts":-0.75,"result":"L","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910106","game":"PHI @ ORL","market":"spread","side":"ORL","line":1.5,"price":-102.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910106","game":"PHI @ ORL","market":"total","side":"Over","line":210.5,"price":-107.0,"book":"lowvig","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910107","game":"WAS @ BOS","market":"spread","side":"BOS","line":-9.5,"price":100.0,"book":"bovada","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910107","game":"WAS @ BOS","market":"total","side":"Over","line":213.5,"price":-110.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910110","game":"GSW @ MEM","market":"spread","side":"MEM","line":1.0,"price":-106.0,"book":"lowvig","close_line":-1.0,"clv_pts":2.0,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910111","game":"NYK @ HOU","market":"total","side":"Over","line":212.5,"price":-107.0,"book":"lowvig","close_line":215.5,"clv_pts":3.0,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910112","game":"ATL @ PHX","market":"spread","side":"ATL","line":1.5,"price":-101.0,"book":"lowvig","close_line":1.5,"clv_pts":0.0,"result":"L","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910113","game":"MIN @ UTA","market":"spread","side":"MIN","line":-5.0,"price":-101.0,"book":"lowvig","close_line":-6.0,"clv_pts":1.0,"result":"L","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910114","game":"NOP @ LAL","market":"spread","side":"LAL","line":-7.5,"price":100.0,"book":"bovada","close_line":-7.5,"clv_pts":0.0,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T22:28Z","game_date":"2026-12-14","game_id":"401910113","game":"MIN @ UTA","market":"total","side":"Under","line":228.5,"price":-105.0,"book":"fanduel","close_line":229.0,"clv_pts":-0.5,"result":"L","type":"lean"},{"logged_utc":"2026-12-15T00:58Z","game_date":"2026-12-14","game_id":"401910111","game":"NYK @ HOU","market":"spread","side":"HOU","line":-1.5,"price":-105.0,"book":"betmgm","close_line":-1.5,"clv_pts":0.0,"result":"L","type":"lean"},{"logged_utc":"2026-12-15T15:51Z","game_date":"2026-12-15","game_id":"401910115","game":"SAS @ CLE","market":"spread","side":"SAS","line":-4.5,"price":-110.0,"book":"betmgm","close_line":-3.5,"clv_pts":-1.0,"result":null,"type":"lean"},{"logged_utc":"2026-12-15T23:15Z","game_date":"2026-12-15","game_id":"401910115","game":"SAS @ CLE","market":"total","side":"Over","line":223.5,"price":-105.0,"book":"betmgm","close_line":223.0,"clv_pts":-0.5,"result":null,"type":"lean"},{"logged_utc":"2026-12-15T23:15Z","game_date":"2026-12-15","game_id":"401910116","game":"DEN @ POR","market":"spread","side":"POR","line":1.5,"price":-104.0,"book":"fanduel","close_line":2.0,"clv_pts":-0.5,"result":null,"type":"lean"},{"logged_utc":"2026-12-15T23:15Z","game_date":"2026-12-15","game_id":"401910116","game":"DEN @ POR","market":"total","side":"Under","line":234.5,"price":-102.0,"book":"lowvig","close_line":234.5,"clv_pts":0.0,"result":null,"type":"lean"}],"paper_summary":{"since":"2026-12-13","logged":19,"graded":15,"target":300,"wins":9,"losses":6,"pushes":0,"with_close":12,"avg_clv_pts":0.23,"simulated_units":2.61},"roadmap":[{"status":"Next","text":"Player-impact injury layer (EPM / DARKO minutes)"},{"status":"Next","text":"Home-side bias check (the model's home-team leans cover less often than its road leans)"},{"status":"Later","text":"Exact possessions from play-by-play"},{"status":"Done","text":"Daily automated run with workbook validation"}]}</script>
+<div id="tip" role="status" aria-live="polite"></div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" hidden></aside>
+<script id="payload" type="application/json">{"meta":{"built_utc":"2026-12-16T15:02:49Z","run_type":"morning","run_utc":"2026-12-16T15:01:33Z","game_date":"2026-12-16","season":"2026-27","model_version":"V1","model_finalised":"2026-12-13","workbook_check":"pass","stale_after_hours":18,"break_even":0.5238,"min_gap_pts":{"spread":2.0,"total":3.0},"next_game_date":null,"params":{"half_life_days":45.0,"hca_pts":2.0,"b2b_penalty_pts":3.0,"market_blend":0.35,"market_blend_total":0.75,"play_prob_questionable":0.626,"play_prob_probable":0.94}},"games":[{"game_id":"401910117","tip_utc":"2026-12-17T00:00:00Z","status":"scheduled","away":{"code":"WAS","name":"Washington","color":"#002B5C"},"home":{"code":"BOS","name":"Boston","color":"#007A33"},"model":{"home_spread":-14.1,"total":215.4,"home_win_prob":0.851,"proj_home":114.8,"proj_away":100.7,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":-11.5,"total":218.5,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[{"market":"spread","side":"BOS","line":-11.5,"gap_pts":2.6,"cover_prob":0.515,"expected_return":-0.0381,"price":-110.0,"book":"betmgm","logged":{"side":"BOS","line":-11.5,"price":-110.0,"book":"betmgm","run":"morning","logged_utc":"2026-12-16T15:01Z"},"type":"lean"},{"market":"total","side":"Under","line":218.5,"gap_pts":3.1,"cover_prob":0.5,"expected_return":-0.0455,"price":-105.0,"book":"betus","logged":{"side":"Under","line":218.5,"price":-105.0,"book":"betus","run":"morning","logged_utc":"2026-12-16T15:01Z"},"type":"lean"}],"result":null},{"game_id":"401910118","tip_utc":"2026-12-17T00:00:00Z","status":"scheduled","away":{"code":"LAC","name":"LA Clippers","color":"#C8102E"},"home":{"code":"CHA","name":"Charlotte","color":"#1D1160"},"model":{"home_spread":-2.6,"total":213.5,"home_win_prob":0.576,"proj_home":108.0,"proj_away":105.4,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":-3.5,"total":212.5,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[],"result":null},{"game_id":"401910119","tip_utc":"2026-12-17T00:00:00Z","status":"scheduled","away":{"code":"PHX","name":"Phoenix","color":"#1D1160"},"home":{"code":"DET","name":"Detroit","color":"#C8102E"},"model":{"home_spread":-6.1,"total":213.2,"home_win_prob":0.674,"proj_home":109.7,"proj_away":103.6,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":-5.0,"total":215.0,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[],"result":null},{"game_id":"401910120","tip_utc":"2026-12-17T00:00:00Z","status":"scheduled","away":{"code":"GSW","name":"Golden State","color":"#1D428A"},"home":{"code":"IND","name":"Indiana","color":"#002D62"},"model":{"home_spread":-0.6,"total":230.3,"home_win_prob":0.518,"proj_home":115.5,"proj_away":114.9,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":-3.5,"total":230.5,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[{"market":"spread","side":"GSW","line":3.5,"gap_pts":2.9,"cover_prob":0.505,"expected_return":-0.0363,"price":-105.0,"book":"fanduel","logged":{"side":"GSW","line":3.5,"price":-105.0,"book":"fanduel","run":"morning","logged_utc":"2026-12-16T15:01Z"},"type":"lean"}],"result":null},{"game_id":"401910121","tip_utc":"2026-12-17T00:00:00Z","status":"scheduled","away":{"code":"CLE","name":"Cleveland","color":"#860038"},"home":{"code":"ORL","name":"Orlando","color":"#0077C0"},"model":{"home_spread":-6.1,"total":222.4,"home_win_prob":0.674,"proj_home":114.3,"proj_away":108.2,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":-4.0,"total":218.0,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[{"market":"spread","side":"ORL","line":-4.0,"gap_pts":2.1,"cover_prob":0.499,"expected_return":-0.0296,"price":null,"book":null,"logged":{"side":"ORL","line":-4.5,"price":-102.0,"book":"betmgm","run":"morning","logged_utc":"2026-12-16T15:01Z"},"type":"lean"},{"market":"total","side":"Over","line":218.0,"gap_pts":4.4,"cover_prob":0.502,"expected_return":-0.0413,"price":null,"book":null,"logged":{"side":"Over","line":218.5,"price":-105.0,"book":"betmgm","run":"morning","logged_utc":"2026-12-16T15:01Z"},"type":"lean"}],"result":null},{"game_id":"401910122","tip_utc":"2026-12-17T00:30:00Z","status":"scheduled","away":{"code":"DAL","name":"Dallas","color":"#00538C"},"home":{"code":"BKN","name":"Brooklyn","color":"#000000"},"model":{"home_spread":2.8,"total":224.1,"home_win_prob":0.417,"proj_home":110.6,"proj_away":113.5,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":3.5,"total":225.0,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[],"result":null},{"game_id":"401910123","tip_utc":"2026-12-17T00:30:00Z","status":"scheduled","away":{"code":"SAS","name":"San Antonio","color":"#8A8D8F"},"home":{"code":"TOR","name":"Toronto","color":"#CE1141"},"model":{"home_spread":2.6,"total":217.3,"home_win_prob":0.424,"proj_home":107.4,"proj_away":110.0,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":0.0,"total":219.0,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[{"market":"spread","side":"SAS","line":-0.0,"gap_pts":2.6,"cover_prob":0.5,"expected_return":-0.0323,"price":-101.0,"book":"lowvig","logged":{"side":"SAS","line":-0.0,"price":-101.0,"book":"lowvig","run":"morning","logged_utc":"2026-12-16T15:01Z"},"type":"lean"}],"result":null},{"game_id":"401910124","tip_utc":"2026-12-17T01:00:00Z","status":"scheduled","away":{"code":"UTA","name":"Utah","color":"#002B5C"},"home":{"code":"CHI","name":"Chicago","color":"#CE1141"},"model":{"home_spread":-0.4,"total":233.8,"home_win_prob":0.51,"proj_home":117.1,"proj_away":116.7,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":-1.0,"total":236.0,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[],"result":null},{"game_id":"401910125","tip_utc":"2026-12-17T01:00:00Z","status":"scheduled","away":{"code":"MIA","name":"Miami","color":"#98002E"},"home":{"code":"MEM","name":"Memphis","color":"#5D76A9"},"model":{"home_spread":-0.2,"total":228.4,"home_win_prob":0.507,"proj_home":114.3,"proj_away":114.1,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":2.0,"total":227.5,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[{"market":"spread","side":"MEM","line":2.0,"gap_pts":2.2,"cover_prob":0.505,"expected_return":-0.0364,"price":-105.0,"book":"betus","logged":{"side":"MEM","line":2.0,"price":-105.0,"book":"betus","run":"morning","logged_utc":"2026-12-16T15:01Z"},"type":"lean"}],"result":null},{"game_id":"401910126","tip_utc":"2026-12-17T01:00:00Z","status":"scheduled","away":{"code":"NYK","name":"New York","color":"#006BB6"},"home":{"code":"NOP","name":"New Orleans","color":"#0C2340"},"model":{"home_spread":5.8,"total":220.7,"home_win_prob":0.335,"proj_home":107.5,"proj_away":113.2,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":6.0,"total":222.5,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[],"result":null},{"game_id":"401910127","tip_utc":"2026-12-17T01:00:00Z","status":"scheduled","away":{"code":"SAC","name":"Sacramento","color":"#5A2D81"},"home":{"code":"OKC","name":"Oklahoma City","color":"#007AC1"},"model":{"home_spread":-14.2,"total":225.8,"home_win_prob":0.852,"proj_home":120.0,"proj_away":105.8,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":-14.0,"total":224.5,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[],"result":null},{"game_id":"401910128","tip_utc":"2026-12-17T01:30:00Z","status":"scheduled","away":{"code":"MIL","name":"Milwaukee","color":"#00471B"},"home":{"code":"HOU","name":"Houston","color":"#CE1141"},"model":{"home_spread":-15.3,"total":227.9,"home_win_prob":0.871,"proj_home":121.6,"proj_away":106.3,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":-14.5,"total":229.0,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[],"result":null},{"game_id":"401910129","tip_utc":"2026-12-17T02:30:00Z","status":"scheduled","away":{"code":"LAL","name":"LA Lakers","color":"#552583"},"home":{"code":"MIN","name":"Minnesota","color":"#0C2340"},"model":{"home_spread":-4.1,"total":220.4,"home_win_prob":0.62,"proj_home":112.3,"proj_away":108.1,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":-3.0,"total":224.5,"source":"consensus","snapshot":"morning","snapshot_utc":"2026-12-16T15:01:33Z"},"leans":[{"market":"total","side":"Under","line":224.5,"gap_pts":4.1,"cover_prob":0.5,"expected_return":-0.0455,"price":-108.0,"book":"betrivers","logged":{"side":"Under","line":224.5,"price":-108.0,"book":"betrivers","run":"morning","logged_utc":"2026-12-16T15:01Z"},"type":"lean"}],"result":null}],"track_record":{"season":"2026-27","summary":{"games":383,"model_mae":11.2,"close_mae":10.8,"gap":0.4,"model_side_cover_rate":0.452,"hypothetical_units":-53.6},"seasons":[{"season":"2021-22","use":"tuned","games":1323,"model_mae":11.08,"close_mae":10.7},{"season":"2022-23","use":"tuned","games":1320,"model_mae":10.1,"close_mae":9.82},{"season":"2023-24","use":"tuned","games":1319,"model_mae":10.99,"close_mae":10.65},{"season":"2024-25","use":"validation","games":1320,"model_mae":11.01,"close_mae":10.64},{"season":"2025-26","use":"test","games":1322,"model_mae":11.48,"close_mae":11.01},{"season":"2026-27","use":"replay","games":383,"model_mae":11.2,"close_mae":10.8}],"by_disagreement":[{"bucket":"0-1","n":122,"decided":122,"model_side_cover_rate":0.434},{"bucket":"1-2","n":89,"decided":89,"model_side_cover_rate":0.449},{"bucket":"2-3","n":68,"decided":68,"model_side_cover_rate":0.485},{"bucket":"3+","n":104,"decided":104,"model_side_cover_rate":0.452}],"rolling":[{"date":"2026-11-02","model_mae_100":11.95,"close_mae_100":11.21},{"date":"2026-11-02","model_mae_100":11.9,"close_mae_100":11.12},{"date":"2026-11-02","model_mae_100":11.89,"close_mae_100":11.13},{"date":"2026-11-02","model_mae_100":11.82,"close_mae_100":11.08},{"date":"2026-11-02","model_mae_100":11.6,"close_mae_100":10.94},{"date":"2026-11-02","model_mae_100":11.39,"close_mae_100":10.79},{"date":"2026-11-02","model_mae_100":11.37,"close_mae_100":10.7},{"date":"2026-11-02","model_mae_100":11.45,"close_mae_100":10.82},{"date":"2026-11-04","model_mae_100":11.51,"close_mae_100":10.85},{"date":"2026-11-04","model_mae_100":11.26,"close_mae_100":10.66},{"date":"2026-11-04","model_mae_100":11.15,"close_mae_100":10.53},{"date":"2026-11-04","model_mae_100":11.19,"close_mae_100":10.66},{"date":"2026-11-04","model_mae_100":11.26,"close_mae_100":10.76},{"date":"2026-11-04","model_mae_100":11.03,"close_mae_100":10.48},{"date":"2026-11-04","model_mae_100":10.93,"close_mae_100":10.3},{"date":"2026-11-04","model_mae_100":10.91,"close_mae_100":10.29},{"date":"2026-11-04","model_mae_100":10.98,"close_mae_100":10.42},{"date":"2026-11-04","model_mae_100":11.13,"close_mae_100":10.55},{"date":"2026-11-04","model_mae_100":11.22,"close_mae_100":10.57},{"date":"2026-11-04","model_mae_100":10.81,"close_mae_100":10.24},{"date":"2026-11-04","model_mae_100":10.63,"close_mae_100":10.01},{"date":"2026-11-04","model_mae_100":10.42,"close_mae_100":9.83},{"date":"2026-11-05","model_mae_100":10.51,"close_mae_100":9.94},{"date":"2026-11-05","model_mae_100":10.52,"close_mae_100":9.96},{"date":"2026-11-06","model_mae_100":10.42,"close_mae_100":9.89},{"date":"2026-11-06","model_mae_100":10.75,"close_mae_100":10.17},{"date":"2026-11-06","model_mae_100":10.94,"close_mae_100":10.36},{"date":"2026-11-06","model_mae_100":10.95,"close_mae_100":10.41},{"date":"2026-11-06","model_mae_100":11.25,"close_mae_100":10.66},{"date":"2026-11-06","model_mae_100":11.3,"close_mae_100":10.67},{"date":"2026-11-06","model_mae_100":11.26,"close_mae_100":10.62},{"date":"2026-11-06","model_mae_100":11.26,"close_mae_100":10.63},{"date":"2026-11-06","model_mae_100":11.19,"close_mae_100":10.6},{"date":"2026-11-07","model_mae_100":11.15,"close_mae_100":10.58},{"date":"2026-11-07","model_mae_100":11.12,"close_mae_100":10.6},{"date":"2026-11-07","model_mae_100":11.21,"close_mae_100":10.62},{"date":"2026-11-07","model_mae_100":11.41,"close_mae_100":10.88},{"date":"2026-11-07","model_mae_100":11.4,"close_mae_100":10.86},{"date":"2026-11-07","model_mae_100":11.25,"close_mae_100":10.74},{"date":"2026-11-07","model_mae_100":11.28,"close_mae_100":10.75},{"date":"2026-11-08","model_mae_100":11.09,"close_mae_100":10.59},{"date":"2026-11-08","model_mae_100":11.16,"close_mae_100":10.63},{"date":"2026-11-08","model_mae_100":11.06,"close_mae_100":10.54},{"date":"2026-11-08","model_mae_100":11.23,"close_mae_100":10.76},{"date":"2026-11-08","model_mae_100":11.3,"close_mae_100":10.78},{"date":"2026-11-08","model_mae_100":11.42,"close_mae_100":10.94},{"date":"2026-11-08","model_mae_100":11.19,"close_mae_100":10.79},{"date":"2026-11-09","model_mae_100":11.19,"close_mae_100":10.8},{"date":"2026-11-09","model_mae_100":11.29,"close_mae_100":10.89},{"date":"2026-11-09","model_mae_100":11.27,"close_mae_100":10.88},{"date":"2026-11-09","model_mae_100":11.39,"close_mae_100":10.97},{"date":"2026-11-09","model_mae_100":11.42,"close_mae_100":10.95},{"date":"2026-11-09","model_mae_100":11.19,"close_mae_100":10.74},{"date":"2026-11-09","model_mae_100":11.24,"close_mae_100":10.78},{"date":"2026-11-09","model_mae_100":11.51,"close_mae_100":11.09},{"date":"2026-11-10","model_mae_100":11.56,"close_mae_100":11.19},{"date":"2026-11-10","model_mae_100":11.66,"close_mae_100":11.31},{"date":"2026-11-10","model_mae_100":11.7,"close_mae_100":11.36},{"date":"2026-11-10","model_mae_100":11.7,"close_mae_100":11.38},{"date":"2026-11-10","model_mae_100":11.71,"close_mae_100":11.39},{"date":"2026-11-10","model_mae_100":11.91,"close_mae_100":11.58},{"date":"2026-11-11","model_mae_100":11.74,"close_mae_100":11.43},{"date":"2026-11-11","model_mae_100":11.86,"close_mae_100":11.54},{"date":"2026-11-11","model_mae_100":11.65,"close_mae_100":11.31},{"date":"2026-11-11","model_mae_100":11.64,"close_mae_100":11.33},{"date":"2026-11-11","model_mae_100":11.59,"close_mae_100":11.26},{"date":"2026-11-11","model_mae_100":11.56,"close_mae_100":11.22},{"date":"2026-11-11","model_mae_100":11.62,"close_mae_100":11.3},{"date":"2026-11-11","model_mae_100":11.54,"close_mae_100":11.23},{"date":"2026-11-11","model_mae_100":11.55,"close_mae_100":11.22},{"date":"2026-11-11","model_mae_100":11.56,"close_mae_100":11.24},{"date":"2026-11-12","model_mae_100":11.35,"close_mae_100":10.99},{"date":"2026-11-12","model_mae_100":11.24,"close_mae_100":10.88},{"date":"2026-11-12","model_mae_100":11.57,"close_mae_100":11.21},{"date":"2026-11-12","model_mae_100":11.51,"close_mae_100":11.15},{"date":"2026-11-13","model_mae_100":11.56,"close_mae_100":11.16},{"date":"2026-11-13","model_mae_100":11.44,"close_mae_100":11.05},{"date":"2026-11-13","model_mae_100":11.41,"close_mae_100":11.03},{"date":"2026-11-13","model_mae_100":11.44,"close_mae_100":11.07},{"date":"2026-11-13","model_mae_100":11.52,"close_mae_100":11.15},{"date":"2026-11-13","model_mae_100":11.45,"close_mae_100":11.04},{"date":"2026-11-13","model_mae_100":11.66,"close_mae_100":11.27},{"date":"2026-11-13","model_mae_100":11.52,"close_mae_100":11.14},{"date":"2026-11-13","model_mae_100":11.54,"close_mae_100":11.18},{"date":"2026-11-14","model_mae_100":11.28,"close_mae_100":10.95},{"date":"2026-11-14","model_mae_100":11.21,"close_mae_100":10.9},{"date":"2026-11-14","model_mae_100":11.28,"close_mae_100":10.98},{"date":"2026-11-14","model_mae_100":11.37,"close_mae_100":11.1},{"date":"2026-11-14","model_mae_100":11.47,"close_mae_100":11.19},{"date":"2026-11-15","model_mae_100":11.42,"close_mae_100":11.15},{"date":"2026-11-15","model_mae_100":11.33,"close_mae_100":11.08},{"date":"2026-11-15","model_mae_100":11.3,"close_mae_100":11.04},{"date":"2026-11-15","model_mae_100":11.36,"close_mae_100":11.08},{"date":"2026-11-15","model_mae_100":11.56,"close_mae_100":11.21},{"date":"2026-11-15","model_mae_100":11.28,"close_mae_100":10.94},{"date":"2026-11-15","model_mae_100":11.39,"close_mae_100":11.07},{"date":"2026-11-15","model_mae_100":11.38,"close_mae_100":11.07},{"date":"2026-11-15","model_mae_100":11.38,"close_mae_100":11.05},{"date":"2026-11-16","model_mae_100":11.48,"close_mae_100":11.15},{"date":"2026-11-16","model_mae_100":11.26,"close_mae_100":10.95},{"date":"2026-11-16","model_mae_100":11.22,"close_mae_100":11.01},{"date":"2026-11-16","model_mae_100":11.27,"close_mae_100":11.07},{"date":"2026-11-16","model_mae_100":11.36,"close_mae_100":11.15},{"date":"2026-11-16","model_mae_100":11.34,"close_mae_100":11.15},{"date":"2026-11-16","model_mae_100":11.53,"close_mae_100":11.27},{"date":"2026-11-16","model_mae_100":11.73,"close_mae_100":11.48},{"date":"2026-11-17","model_mae_100":11.72,"close_mae_100":11.54},{"date":"2026-11-17","model_mae_100":11.56,"close_mae_100":11.38},{"date":"2026-11-17","model_mae_100":11.63,"close_mae_100":11.51},{"date":"2026-11-17","model_mae_100":11.6,"close_mae_100":11.4},{"date":"2026-11-17","model_mae_100":11.86,"close_mae_100":11.65},{"date":"2026-11-18","model_mae_100":11.79,"close_mae_100":11.59},{"date":"2026-11-18","model_mae_100":11.68,"close_mae_100":11.48},{"date":"2026-11-18","model_mae_100":11.59,"close_mae_100":11.43},{"date":"2026-11-18","model_mae_100":11.63,"close_mae_100":11.51},{"date":"2026-11-18","model_mae_100":11.89,"close_mae_100":11.78},{"date":"2026-11-18","model_mae_100":11.86,"close_mae_100":11.69},{"date":"2026-11-18","model_mae_100":11.73,"close_mae_100":11.63},{"date":"2026-11-18","model_mae_100":11.74,"close_mae_100":11.64},{"date":"2026-11-18","model_mae_100":11.69,"close_mae_100":11.59},{"date":"2026-11-18","model_mae_100":11.86,"close_mae_100":11.75},{"date":"2026-11-18","model_mae_100":12.1,"close_mae_100":11.93},{"date":"2026-11-18","model_mae_100":12.13,"close_mae_100":11.95},{"date":"2026-11-19","model_mae_100":12.22,"close_mae_100":12.01},{"date":"2026-11-19","model_mae_100":12.19,"close_mae_100":12.0},{"date":"2026-11-19","model_mae_100":11.91,"close_mae_100":11.73},{"date":"2026-11-19","model_mae_100":11.7,"close_mae_100":11.5},{"date":"2026-11-20","model_mae_100":11.71,"close_mae_100":11.51},{"date":"2026-11-20","model_mae_100":11.43,"close_mae_100":11.29},{"date":"2026-11-20","model_mae_100":11.34,"close_mae_100":11.21},{"date":"2026-11-20","model_mae_100":11.43,"close_mae_100":11.28},{"date":"2026-11-20","model_mae_100":11.46,"close_mae_100":11.32},{"date":"2026-11-20","model_mae_100":11.51,"close_mae_100":11.35},{"date":"2026-11-20","model_mae_100":11.54,"close_mae_100":11.37},{"date":"2026-11-20","model_mae_100":11.57,"close_mae_100":11.44},{"date":"2026-11-20","model_mae_100":11.6,"close_mae_100":11.49},{"date":"2026-11-21","model_mae_100":11.42,"close_mae_100":11.31},{"date":"2026-11-21","model_mae_100":11.41,"close_mae_100":11.33},{"date":"2026-11-21","model_mae_100":11.36,"close_mae_100":11.29},{"date":"2026-11-21","model_mae_100":11.24,"close_mae_100":11.16},{"date":"2026-11-21","model_mae_100":11.25,"close_mae_100":11.16},{"date":"2026-11-21","model_mae_100":11.32,"close_mae_100":11.16},{"date":"2026-11-22","model_mae_100":11.43,"close_mae_100":11.26},{"date":"2026-11-22","model_mae_100":11.27,"close_mae_100":11.02},{"date":"2026-11-22","model_mae_100":11.43,"close_mae_100":11.2},{"date":"2026-11-22","model_mae_100":11.29,"close_mae_100":11.06},{"date":"2026-11-22","model_mae_100":11.28,"close_mae_100":11.01},{"date":"2026-11-22","model_mae_100":11.2,"close_mae_100":10.89},{"date":"2026-11-22","model_mae_100":11.08,"close_mae_100":10.78},{"date":"2026-11-23","model_mae_100":11.08,"close_mae_100":10.8},{"date":"2026-11-23","model_mae_100":11.06,"close_mae_100":10.81},{"date":"2026-11-23","model_mae_100":11.13,"close_mae_100":10.89},{"date":"2026-11-23","model_mae_100":11.24,"close_mae_100":10.99},{"date":"2026-11-23","model_mae_100":11.18,"close_mae_100":10.98},{"date":"2026-11-23","model_mae_100":10.98,"close_mae_100":10.8},{"date":"2026-11-23","model_mae_100":10.83,"close_mae_100":10.63},{"date":"2026-11-23","model_mae_100":10.64,"close_mae_100":10.44},{"date":"2026-11-23","model_mae_100":10.44,"close_mae_100":10.26},{"date":"2026-11-23","model_mae_100":10.47,"close_mae_100":10.31},{"date":"2026-11-24","model_mae_100":10.6,"close_mae_100":10.51},{"date":"2026-11-24","model_mae_100":10.41,"close_mae_100":10.34},{"date":"2026-11-24","model_mae_100":10.55,"close_mae_100":10.51},{"date":"2026-11-25","model_mae_100":10.49,"close_mae_100":10.47},{"date":"2026-11-25","model_mae_100":10.51,"close_mae_100":10.53},{"date":"2026-11-25","model_mae_100":10.55,"close_mae_100":10.57},{"date":"2026-11-25","model_mae_100":10.57,"close_mae_100":10.65},{"date":"2026-11-25","model_mae_100":10.63,"close_mae_100":10.72},{"date":"2026-11-25","model_mae_100":10.31,"close_mae_100":10.44},{"date":"2026-11-25","model_mae_100":10.25,"close_mae_100":10.37},{"date":"2026-11-25","model_mae_100":10.32,"close_mae_100":10.47},{"date":"2026-11-25","model_mae_100":10.29,"close_mae_100":10.48},{"date":"2026-11-27","model_mae_100":10.31,"close_mae_100":10.5},{"date":"2026-11-27","model_mae_100":10.26,"close_mae_100":10.49},{"date":"2026-11-27","model_mae_100":10.13,"close_mae_100":10.36},{"date":"2026-11-27","model_mae_100":10.29,"close_mae_100":10.49},{"date":"2026-11-27","model_mae_100":10.28,"close_mae_100":10.5},{"date":"2026-11-27","model_mae_100":10.34,"close_mae_100":10.56},{"date":"2026-11-27","model_mae_100":10.33,"close_mae_100":10.55},{"date":"2026-11-27","model_mae_100":10.22,"close_mae_100":10.44},{"date":"2026-11-27","model_mae_100":10.01,"close_mae_100":10.2},{"date":"2026-11-27","model_mae_100":9.95,"close_mae_100":10.14},{"date":"2026-11-27","model_mae_100":9.81,"close_mae_100":10.02},{"date":"2026-11-28","model_mae_100":10.0,"close_mae_100":10.18},{"date":"2026-11-28","model_mae_100":10.01,"close_mae_100":10.19},{"date":"2026-11-28","model_mae_100":10.04,"close_mae_100":10.17},{"date":"2026-11-28","model_mae_100":10.12,"close_mae_100":10.2},{"date":"2026-11-28","model_mae_100":10.17,"close_mae_100":10.2},{"date":"2026-11-29","model_mae_100":10.16,"close_mae_100":10.09},{"date":"2026-11-29","model_mae_100":10.04,"close_mae_100":9.99},{"date":"2026-11-29","model_mae_100":10.15,"close_mae_100":10.1},{"date":"2026-11-29","model_mae_100":10.16,"close_mae_100":10.12},{"date":"2026-11-29","model_mae_100":10.26,"close_mae_100":10.16},{"date":"2026-11-29","model_mae_100":10.47,"close_mae_100":10.39},{"date":"2026-11-29","model_mae_100":10.33,"close_mae_100":10.32},{"date":"2026-11-29","model_mae_100":10.44,"close_mae_100":10.41},{"date":"2026-11-29","model_mae_100":10.3,"close_mae_100":10.23},{"date":"2026-11-29","model_mae_100":10.35,"close_mae_100":10.3},{"date":"2026-11-30","model_mae_100":10.3,"close_mae_100":10.29},{"date":"2026-11-30","model_mae_100":10.22,"close_mae_100":10.19},{"date":"2026-11-30","model_mae_100":10.21,"close_mae_100":10.18},{"date":"2026-11-30","model_mae_100":10.17,"close_mae_100":10.06},{"date":"2026-11-30","model_mae_100":10.3,"close_mae_100":10.21},{"date":"2026-11-30","model_mae_100":10.29,"close_mae_100":10.17},{"date":"2026-11-30","model_mae_100":10.34,"close_mae_100":10.18},{"date":"2026-12-01","model_mae_100":10.31,"close_mae_100":10.12},{"date":"2026-12-01","model_mae_100":10.19,"close_mae_100":9.93},{"date":"2026-12-01","model_mae_100":10.16,"close_mae_100":9.88},{"date":"2026-12-01","model_mae_100":10.25,"close_mae_100":9.99},{"date":"2026-12-01","model_mae_100":10.07,"close_mae_100":9.78},{"date":"2026-12-01","model_mae_100":10.17,"close_mae_100":9.92},{"date":"2026-12-01","model_mae_100":9.95,"close_mae_100":9.75},{"date":"2026-12-01","model_mae_100":10.01,"close_mae_100":9.76},{"date":"2026-12-02","model_mae_100":9.97,"close_mae_100":9.73},{"date":"2026-12-02","model_mae_100":10.06,"close_mae_100":9.93},{"date":"2026-12-02","model_mae_100":10.06,"close_mae_100":9.89},{"date":"2026-12-02","model_mae_100":9.82,"close_mae_100":9.67},{"date":"2026-12-02","model_mae_100":9.9,"close_mae_100":9.74},{"date":"2026-12-02","model_mae_100":9.85,"close_mae_100":9.68},{"date":"2026-12-02","model_mae_100":9.95,"close_mae_100":9.77},{"date":"2026-12-02","model_mae_100":9.95,"close_mae_100":9.76},{"date":"2026-12-02","model_mae_100":9.78,"close_mae_100":9.61},{"date":"2026-12-02","model_mae_100":9.67,"close_mae_100":9.51},{"date":"2026-12-02","model_mae_100":9.57,"close_mae_100":9.43},{"date":"2026-12-03","model_mae_100":9.4,"close_mae_100":9.27},{"date":"2026-12-03","model_mae_100":9.49,"close_mae_100":9.34},{"date":"2026-12-03","model_mae_100":9.47,"close_mae_100":9.34},{"date":"2026-12-04","model_mae_100":9.49,"close_mae_100":9.41},{"date":"2026-12-04","model_mae_100":9.44,"close_mae_100":9.36},{"date":"2026-12-05","model_mae_100":9.56,"close_mae_100":9.4},{"date":"2026-12-05","model_mae_100":9.73,"close_mae_100":9.55},{"date":"2026-12-06","model_mae_100":9.67,"close_mae_100":9.47},{"date":"2026-12-06","model_mae_100":9.86,"close_mae_100":9.65},{"date":"2026-12-06","model_mae_100":9.94,"close_mae_100":9.74},{"date":"2026-12-06","model_mae_100":10.02,"close_mae_100":9.81},{"date":"2026-12-06","model_mae_100":9.99,"close_mae_100":9.75},{"date":"2026-12-06","model_mae_100":9.92,"close_mae_100":9.68},{"date":"2026-12-06","model_mae_100":9.84,"close_mae_100":9.61},{"date":"2026-12-07","model_mae_100":10.16,"close_mae_100":9.83},{"date":"2026-12-07","model_mae_100":10.15,"close_mae_100":9.78},{"date":"2026-12-07","model_mae_100":10.39,"close_mae_100":10.03},{"date":"2026-12-07","model_mae_100":10.37,"close_mae_100":10.02},{"date":"2026-12-08","model_mae_100":10.29,"close_mae_100":9.97},{"date":"2026-12-08","model_mae_100":10.32,"close_mae_100":9.93},{"date":"2026-12-10","model_mae_100":10.28,"close_mae_100":9.94},{"date":"2026-12-10","model_mae_100":10.16,"close_mae_100":9.83},{"date":"2026-12-10","model_mae_100":10.2,"close_mae_100":9.86},{"date":"2026-12-10","model_mae_100":10.2,"close_mae_100":9.92},{"date":"2026-12-10","model_mae_100":10.67,"close_mae_100":10.39},{"date":"2026-12-10","model_mae_100":10.68,"close_mae_100":10.33},{"date":"2026-12-10","model_mae_100":10.86,"close_mae_100":10.45},{"date":"2026-12-10","model_mae_100":10.96,"close_mae_100":10.56},{"date":"2026-12-10","model_mae_100":10.96,"close_mae_100":10.54},{"date":"2026-12-10","model_mae_100":10.96,"close_mae_100":10.52},{"date":"2026-12-10","model_mae_100":10.9,"close_mae_100":10.41},{"date":"2026-12-10","model_mae_100":10.86,"close_mae_100":10.4},{"date":"2026-12-10","model_mae_100":11.2,"close_mae_100":10.72},{"date":"2026-12-11","model_mae_100":11.32,"close_mae_100":10.83},{"date":"2026-12-12","model_mae_100":11.55,"close_mae_100":11.06},{"date":"2026-12-12","model_mae_100":11.57,"close_mae_100":11.03},{"date":"2026-12-12","model_mae_100":11.6,"close_mae_100":11.01},{"date":"2026-12-12","model_mae_100":11.67,"close_mae_100":11.1},{"date":"2026-12-12","model_mae_100":11.47,"close_mae_100":10.88},{"date":"2026-12-12","model_mae_100":11.49,"close_mae_100":10.9},{"date":"2026-12-12","model_mae_100":11.56,"close_mae_100":10.92},{"date":"2026-12-12","model_mae_100":11.49,"close_mae_100":10.86},{"date":"2026-12-13","model_mae_100":11.41,"close_mae_100":10.79},{"date":"2026-12-13","model_mae_100":11.34,"close_mae_100":10.71},{"date":"2026-12-13","model_mae_100":11.4,"close_mae_100":10.78},{"date":"2026-12-13","model_mae_100":11.55,"close_mae_100":10.93},{"date":"2026-12-13","model_mae_100":11.55,"close_mae_100":10.87},{"date":"2026-12-13","model_mae_100":11.59,"close_mae_100":10.85},{"date":"2026-12-14","model_mae_100":11.63,"close_mae_100":10.89},{"date":"2026-12-14","model_mae_100":11.72,"close_mae_100":10.94},{"date":"2026-12-14","model_mae_100":11.8,"close_mae_100":11.08},{"date":"2026-12-14","model_mae_100":11.82,"close_mae_100":11.17},{"date":"2026-12-14","model_mae_100":11.75,"close_mae_100":11.1},{"date":"2026-12-14","model_mae_100":11.74,"close_mae_100":11.1},{"date":"2026-12-14","model_mae_100":11.71,"close_mae_100":11.06},{"date":"2026-12-14","model_mae_100":11.76,"close_mae_100":11.1},{"date":"2026-12-14","model_mae_100":11.89,"close_mae_100":11.23},{"date":"2026-12-14","model_mae_100":11.87,"close_mae_100":11.22},{"date":"2026-12-14","model_mae_100":11.73,"close_mae_100":11.09},{"date":"2026-12-15","model_mae_100":11.54,"close_mae_100":10.91},{"date":"2026-12-15","model_mae_100":11.55,"close_mae_100":10.9}],"errors":[{"bin":-52.0,"model_n":1,"close_n":0},{"bin":-50.0,"model_n":0,"close_n":0},{"bin":-48.0,"model_n":0,"close_n":0},{"bin":-46.0,"model_n":0,"close_n":1},{"bin":-44.0,"model_n":0,"close_n":0},{"bin":-42.0,"model_n":0,"close_n":0},{"bin":-40.0,"model_n":1,"close_n":0},{"bin":-38.0,"model_n":0,"close_n":1},{"bin":-36.0,"model_n":0,"close_n":0},{"bin":-34.0,"model_n":3,"close_n":0},{"bin":-32.0,"model_n":3,"close_n":2},{"bin":-30.0,"model_n":3,"close_n":4},{"bin":-28.0,"model_n":3,"close_n":7},{"bin":-26.0,"model_n":3,"close_n":0},{"bin":-24.0,"model_n":4,"close_n":5},{"bin":-22.0,"model_n":6,"close_n":9},{"bin":-20.0,"model_n":9,"close_n":5},{"bin":-18.0,"model_n":8,"close_n":7},{"bin":-16.0,"model_n":9,"close_n":9},{"bin":-14.0,"model_n":18,"close_n":15},{"bin":-12.0,"model_n":19,"close_n":15},{"bin":-10.0,"model_n":26,"close_n":30},{"bin":-8.0,"model_n":26,"close_n":24},{"bin":-6.0,"model_n":22,"close_n":19},{"bin":-4.0,"model_n":18,"close_n":19},{"bin":-2.0,"model_n":23,"close_n":31},{"bin":0.0,"model_n":25,"close_n":24},{"bin":2.0,"model_n":22,"close_n":23},{"bin":4.0,"model_n":20,"close_n":21},{"bin":6.0,"model_n":15,"close_n":14},{"bin":8.0,"model_n":11,"close_n":17},{"bin":10.0,"model_n":15,"close_n":12},{"bin":12.0,"model_n":11,"close_n":6},{"bin":14.0,"model_n":7,"close_n":12},{"bin":16.0,"model_n":8,"close_n":7},{"bin":18.0,"model_n":12,"close_n":12},{"bin":20.0,"model_n":6,"close_n":4},{"bin":22.0,"model_n":3,"close_n":5},{"bin":24.0,"model_n":6,"close_n":10},{"bin":26.0,"model_n":5,"close_n":4},{"bin":28.0,"model_n":4,"close_n":2},{"bin":30.0,"model_n":0,"close_n":0},{"bin":32.0,"model_n":3,"close_n":3},{"bin":34.0,"model_n":2,"close_n":1},{"bin":36.0,"model_n":1,"close_n":1},{"bin":38.0,"model_n":0,"close_n":0},{"bin":40.0,"model_n":1,"close_n":1},{"bin":42.0,"model_n":0,"close_n":0},{"bin":44.0,"model_n":0,"close_n":0},{"bin":46.0,"model_n":0,"close_n":1},{"bin":48.0,"model_n":1,"close_n":0}],"errors_summary":{"n":383,"model_sd":14.38,"close_sd":13.91,"model_mean":-0.38,"close_mean":-0.06},"units":[{"date":"2026-10-20","games":3,"units":-1.07},{"date":"2026-10-21","games":14,"units":-4.48},{"date":"2026-10-22","games":16,"units":-6.48},{"date":"2026-10-23","games":28,"units":-7.04},{"date":"2026-10-24","games":36,"units":-5.51},{"date":"2026-10-25","games":43,"units":-6.79},{"date":"2026-10-26","games":52,"units":-6.22},{"date":"2026-10-27","games":56,"units":-10.22},{"date":"2026-10-28","games":68,"units":-14.54},{"date":"2026-10-29","games":71,"units":-13.68},{"date":"2026-10-30","games":81,"units":-14.16},{"date":"2026-10-31","games":88,"units":-17.34},{"date":"2026-11-01","games":92,"units":-19.49},{"date":"2026-11-02","games":107,"units":-24.96},{"date":"2026-11-04","games":121,"units":-25.78},{"date":"2026-11-05","games":123,"units":-25.91},{"date":"2026-11-06","games":132,"units":-27.26},{"date":"2026-11-07","games":139,"units":-28.49},{"date":"2026-11-08","games":146,"units":-24.0},{"date":"2026-11-09","games":154,"units":-24.37},{"date":"2026-11-10","games":160,"units":-24.75},{"date":"2026-11-11","games":170,"units":-28.94},{"date":"2026-11-12","games":174,"units":-29.17},{"date":"2026-11-13","games":183,"units":-32.47},{"date":"2026-11-14","games":188,"units":-29.83},{"date":"2026-11-15","games":197,"units":-33.14},{"date":"2026-11-16","games":205,"units":-33.44},{"date":"2026-11-17","games":210,"units":-34.52},{"date":"2026-11-18","games":222,"units":-35.21},{"date":"2026-11-19","games":226,"units":-35.39},{"date":"2026-11-20","games":235,"units":-38.63},{"date":"2026-11-21","games":241,"units":-38.96},{"date":"2026-11-22","games":248,"units":-38.29},{"date":"2026-11-23","games":258,"units":-32.92},{"date":"2026-11-24","games":261,"units":-30.25},{"date":"2026-11-25","games":270,"units":-26.06},{"date":"2026-11-27","games":281,"units":-31.45},{"date":"2026-11-28","games":286,"units":-30.78},{"date":"2026-11-29","games":296,"units":-35.1},{"date":"2026-11-30","games":303,"units":-36.39},{"date":"2026-12-01","games":311,"units":-40.61},{"date":"2026-12-02","games":322,"units":-38.38},{"date":"2026-12-03","games":325,"units":-41.38},{"date":"2026-12-04","games":327,"units":-41.51},{"date":"2026-12-05","games":329,"units":-43.51},{"date":"2026-12-06","games":336,"units":-48.61},{"date":"2026-12-07","games":340,"units":-50.75},{"date":"2026-12-08","games":342,"units":-52.75},{"date":"2026-12-10","games":355,"units":-56.15},{"date":"2026-12-11","games":356,"units":-55.2},{"date":"2026-12-12","games":364,"units":-55.53},{"date":"2026-12-13","games":370,"units":-55.9},{"date":"2026-12-14","games":381,"units":-53.5},{"date":"2026-12-15","games":383,"units":-53.6}]},"paper_forecasts":[{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910098","game":"BOS @ BKN","market":"spread","side":"BOS","line":-7.5,"price":-105.0,"book":"draftkings","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910100","game":"DET @ IND","market":"total","side":"Over","line":218.5,"price":-105.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910102","game":"LAC @ SAS","market":"spread","side":"SAS","line":-7.5,"price":-101.0,"book":"lowvig","close_line":null,"clv_pts":null,"result":"L","type":"lean"},{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910103","game":"NOP @ SAC","market":"spread","side":"SAC","line":4.5,"price":-101.0,"book":"lowvig","close_line":5.25,"clv_pts":-0.75,"result":"L","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910106","game":"PHI @ ORL","market":"spread","side":"ORL","line":1.5,"price":-102.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910106","game":"PHI @ ORL","market":"total","side":"Over","line":210.5,"price":-107.0,"book":"lowvig","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910107","game":"WAS @ BOS","market":"spread","side":"BOS","line":-9.5,"price":100.0,"book":"bovada","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910107","game":"WAS @ BOS","market":"total","side":"Over","line":213.5,"price":-110.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910110","game":"GSW @ MEM","market":"spread","side":"MEM","line":1.0,"price":-106.0,"book":"lowvig","close_line":-1.0,"clv_pts":2.0,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910111","game":"NYK @ HOU","market":"total","side":"Over","line":212.5,"price":-107.0,"book":"lowvig","close_line":215.5,"clv_pts":3.0,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910112","game":"ATL @ PHX","market":"spread","side":"ATL","line":1.5,"price":-101.0,"book":"lowvig","close_line":1.5,"clv_pts":0.0,"result":"L","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910113","game":"MIN @ UTA","market":"spread","side":"MIN","line":-5.0,"price":-101.0,"book":"lowvig","close_line":-6.0,"clv_pts":1.0,"result":"L","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910114","game":"NOP @ LAL","market":"spread","side":"LAL","line":-7.5,"price":100.0,"book":"bovada","close_line":-7.5,"clv_pts":0.0,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T22:28Z","game_date":"2026-12-14","game_id":"401910113","game":"MIN @ UTA","market":"total","side":"Under","line":228.5,"price":-105.0,"book":"fanduel","close_line":229.0,"clv_pts":-0.5,"result":"L","type":"lean"},{"logged_utc":"2026-12-15T00:58Z","game_date":"2026-12-14","game_id":"401910111","game":"NYK @ HOU","market":"spread","side":"HOU","line":-1.5,"price":-105.0,"book":"betmgm","close_line":-1.5,"clv_pts":0.0,"result":"L","type":"lean"},{"logged_utc":"2026-12-15T15:51Z","game_date":"2026-12-15","game_id":"401910115","game":"SAS @ CLE","market":"spread","side":"SAS","line":-4.5,"price":-110.0,"book":"betmgm","close_line":-3.5,"clv_pts":-1.0,"result":"L","type":"lean"},{"logged_utc":"2026-12-15T23:15Z","game_date":"2026-12-15","game_id":"401910115","game":"SAS @ CLE","market":"total","side":"Over","line":223.5,"price":-105.0,"book":"betmgm","close_line":223.0,"clv_pts":-0.5,"result":"W","type":"lean"},{"logged_utc":"2026-12-15T23:15Z","game_date":"2026-12-15","game_id":"401910116","game":"DEN @ POR","market":"spread","side":"POR","line":1.5,"price":-104.0,"book":"fanduel","close_line":2.0,"clv_pts":-0.5,"result":"L","type":"lean"},{"logged_utc":"2026-12-15T23:15Z","game_date":"2026-12-15","game_id":"401910116","game":"DEN @ POR","market":"total","side":"Under","line":234.5,"price":-102.0,"book":"lowvig","close_line":234.5,"clv_pts":0.0,"result":"W","type":"lean"},{"logged_utc":"2026-12-16T15:01Z","game_date":"2026-12-16","game_id":"401910117","game":"WAS @ BOS","market":"spread","side":"BOS","line":-11.5,"price":-110.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":null,"type":"lean"},{"logged_utc":"2026-12-16T15:01Z","game_date":"2026-12-16","game_id":"401910117","game":"WAS @ BOS","market":"total","side":"Under","line":218.5,"price":-105.0,"book":"betus","close_line":null,"clv_pts":null,"result":null,"type":"lean"},{"logged_utc":"2026-12-16T15:01Z","game_date":"2026-12-16","game_id":"401910120","game":"GSW @ IND","market":"spread","side":"GSW","line":3.5,"price":-105.0,"book":"fanduel","close_line":null,"clv_pts":null,"result":null,"type":"lean"},{"logged_utc":"2026-12-16T15:01Z","game_date":"2026-12-16","game_id":"401910121","game":"CLE @ ORL","market":"spread","side":"ORL","line":-4.5,"price":-102.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":null,"type":"lean"},{"logged_utc":"2026-12-16T15:01Z","game_date":"2026-12-16","game_id":"401910121","game":"CLE @ ORL","market":"total","side":"Over","line":218.5,"price":-105.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":null,"type":"lean"},{"logged_utc":"2026-12-16T15:01Z","game_date":"2026-12-16","game_id":"401910123","game":"SAS @ TOR","market":"spread","side":"SAS","line":-0.0,"price":-101.0,"book":"lowvig","close_line":null,"clv_pts":null,"result":null,"type":"lean"},{"logged_utc":"2026-12-16T15:01Z","game_date":"2026-12-16","game_id":"401910125","game":"MIA @ MEM","market":"spread","side":"MEM","line":2.0,"price":-105.0,"book":"betus","close_line":null,"clv_pts":null,"result":null,"type":"lean"},{"logged_utc":"2026-12-16T15:01Z","game_date":"2026-12-16","game_id":"401910129","game":"LAL @ MIN","market":"total","side":"Under","line":224.5,"price":-108.0,"book":"betrivers","close_line":null,"clv_pts":null,"result":null,"type":"lean"}],"paper_summary":{"since":"2026-12-13","logged":27,"graded":19,"target":300,"wins":11,"losses":8,"pushes":0,"with_close":12,"avg_clv_pts":0.23,"simulated_units":2.54,"units_by_day":[{"date":"2026-12-13","day_units":-0.1,"units":-0.1,"wins":2,"losses":2,"pushes":0,"graded":4},{"date":"2026-12-14","day_units":2.7,"units":2.61,"wins":9,"losses":6,"pushes":0,"graded":15},{"date":"2026-12-15","day_units":-0.07,"units":2.54,"wins":11,"losses":8,"pushes":0,"graded":19}]},"roadmap":[{"status":"Next","text":"Player-impact injury layer (EPM / DARKO minutes)"},{"status":"Next","text":"Home-side bias check (the model's home-team leans cover less often than its road leans)"},{"status":"Later","text":"Exact possessions from play-by-play"},{"status":"Done","text":"Daily automated run with workbook validation"}]}</script>
 <script>
 (function(){
 "use strict";
@@ -264,20 +304,79 @@ function leanRow(l){
   var mini = el('span', {cls: 'mini', 'aria-hidden': 'true'}, [el('i', {style: 'width:' + (isNum(l.cover_prob) ? Math.round(l.cover_prob * 100) : 0) + '%'}), el('em', {style: 'left:' + (BE * 100).toFixed(1) + '%'})]);
   return el('div', {cls: 'lean'}, [label, el('b', {text: sideTxt}), '·', el('span', {cls: 'tip', title: TIPS.cover, text: 'cover chance'}), el('b', {text: pct(l.cover_prob)}), mini, 'needs ' + pct1(BE)]);
 }
-function detailsBox(g){
-  var box = el('div', {cls: 'details', hidden: ''});
-  if (!g.leans.length) box.appendChild(el('p', {text: 'No tracked lean: the gaps are under the ' + M.min_gap_pts.spread + '-pt (spread) and ' + M.min_gap_pts.total + '-pt (total) minimums.'}));
+/* ---------- tooltip (shared) */
+var TIP = document.getElementById('tip');
+function showTip(x, y, title, rows){
+  TIP.textContent = '';
+  TIP.appendChild(el('div', {cls: 't', text: title}));
+  rows.forEach(function(r){ TIP.appendChild(el('div', {cls: 'r'}, [el('span', {text: r[0]}), el('b', {text: r[1]})])); });
+  TIP.style.display = 'block';
+  var w = TIP.offsetWidth, h = TIP.offsetHeight;
+  TIP.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x + 14)) + 'px';
+  TIP.style.top = Math.max(8, y - h - 12) + 'px';
+}
+function hideTip(){ TIP.style.display = 'none'; }
+
+/* ---------- details drawer */
+var DR = document.getElementById('drawer'), SCRIM = document.getElementById('scrim'), lastFocus = null;
+function er(v){ return isNum(v) ? (v > 0 ? '+' : '') + sign((v * 100).toFixed(1)) + '%' : DASH; }
+function closeDrawer(){ DR.hidden = true; SCRIM.hidden = true; document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+function openDrawer(g, from){
+  lastFocus = from || null;
+  var gw = gapWords(g), tag = tagFor(g), p = g.model.home_win_prob;
+  DR.textContent = '';
+  var x = el('button', {type: 'button', cls: 'x', 'aria-label': 'Close details', text: '×'});
+  x.addEventListener('click', closeDrawer);
+  DR.appendChild(el('div', {cls: 'dh'}, [el('div', {}, [
+      el('h2', {id: 'dr-title', text: g.away.name + ' at ' + g.home.name}),
+      el('div', {cls: 'sub', style: 'font-size:13px'}, [tipTime(g.tip_utc) + ' · ', el('span', {cls: tag.cls, text: tag.text})])]), x]));
+  if (g.result) DR.appendChild(el('p', {}, [el('b', {text: 'Final: ' + g.away.code + ' ' + g.result.away_pts + ', ' + g.home.code + ' ' + g.result.home_pts})]));
+  var aw = isNum(p) ? Math.round((1 - p) * 100) : null;
+  DR.appendChild(el('h4', {text: 'Forecast'}));
+  DR.appendChild(el('p', {}, ['Projected score ', el('b', {text: g.away.code + ' ' + f1(g.model.proj_away) + ', ' + g.home.code + ' ' + f1(g.model.proj_home)})]));
+  DR.appendChild(el('p', {}, ['Win probability ', el('b', {text: aw == null ? DASH : g.away.code + ' ' + aw + '%, ' + g.home.code + ' ' + (100 - aw) + '%'})]));
+  DR.appendChild(el('h4', {text: 'Model vs market'}));
+  var t = el('table');
+  t.appendChild(el('thead', {}, [el('tr', {}, ['', 'Model', 'Market', 'Gap'].map(function(h){ return el('th', {scope: 'col', text: h}); }))]));
+  t.appendChild(el('tbody', {}, [
+    el('tr', {}, [el('th', {scope: 'row', text: 'Spread (' + g.home.code + ')'}), el('td', {text: line(g.model.home_spread)}), el('td', {text: line(g.market.home_spread)}), el('td', {text: gw.spread || DASH})]),
+    el('tr', {}, [el('th', {scope: 'row', text: 'Total'}), el('td', {text: f1(g.model.total)}), el('td', {text: f1(g.market.total)}), el('td', {text: gw.total || DASH})])]));
+  DR.appendChild(t);
+  if (g.market.snapshot_utc) DR.appendChild(el('p', {text: 'Market: consensus across books, captured ' + new Date(g.market.snapshot_utc).toLocaleTimeString('en-US', {timeZone: ET, hour: 'numeric', minute: '2-digit'}) + ' ET.'}));
+  DR.appendChild(el('h4', {text: 'Tracked leans'}));
+  if (!g.leans.length) DR.appendChild(el('p', {text: 'None: the gaps are under the ' + M.min_gap_pts.spread + '-pt (spread) and ' + M.min_gap_pts.total + '-pt (total) minimums.'}));
   g.leans.forEach(function(l){
     var what = l.market === 'spread' ? l.side + ' ' + line(l.line) : l.side + ' ' + f1(l.line);
-    box.appendChild(el('p', {}, [el('b', {text: what + ': '}), 'expected return ' + (isNum(l.expected_return) ? (l.expected_return > 0 ? '+' : '') + sign((l.expected_return * 100).toFixed(1)) + '%' : DASH) + ' per unit at the consensus price.']));
+    DR.appendChild(el('p', {}, [el('b', {text: (l.type === 'bet' ? 'Bet: ' : 'Tracked lean: ') + what}),
+      ' · gap ' + f1(l.gap_pts) + ' pts · cover chance ' + pct(l.cover_prob) + ' (needs ' + pct1(BE) + ')']));
+    DR.appendChild(el('p', {text: 'Expected return ' + er(l.expected_return) + ' per unit at the consensus price' + (isNum(l.price) ? '; best price ' + price(l.price) + ' (' + l.book + ').' : '.')}));
     if (l.logged){
       var lw = l.market === 'spread' ? l.logged.side + ' ' + lineExact(l.logged.line) : l.logged.side + ' ' + f1(l.logged.line);
-      box.appendChild(el('p', {text: 'Logged as a paper forecast: ' + lw + ' at ' + price(l.logged.price) + ' (' + l.logged.book + ', ' + (RUN[l.logged.run] || l.logged.run).toLowerCase() + ').'}));
+      DR.appendChild(el('p', {text: 'Logged as a paper forecast: ' + lw + ' at ' + price(l.logged.price) + ' (' + l.logged.book + ', ' + (RUN[l.logged.run] || l.logged.run).toLowerCase() + ').'}));
     }
   });
-  box.appendChild(el('p', {text: 'Projection components (ratings, home court, rest, availability) are not exported yet.'}));
-  return box;
+  var comp = g.model.components || {};
+  var hasComp = Object.keys(comp).some(function(k){ return isNum(comp[k]); });
+  if (hasComp){
+    DR.appendChild(el('h4', {text: 'What moved the line'}));
+    var ct = el('table'), cb = el('tbody');
+    [['ratings', 'Team ratings'], ['home_court', 'Home court'], ['rest', 'Rest'], ['availability', 'Who plays']].forEach(function(c){
+      cb.appendChild(el('tr', {}, [el('th', {scope: 'row', text: c[1]}), el('td', {text: s1(comp[c[0]])})])); });
+    ct.appendChild(cb); DR.appendChild(ct);
+  }
+  DR.hidden = false; SCRIM.hidden = false; document.body.style.overflow = 'hidden';
+  x.focus();
 }
+SCRIM.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', function(e){
+  if (DR.hidden) return;
+  if (e.key === 'Escape') closeDrawer();
+  if (e.key === 'Tab'){                                        // keep focus inside the drawer
+    var f = DR.querySelectorAll('button,a,[tabindex]'); if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus(); }
+  }
+});
 function card(g){
   var gw = gapWords(g), tag = tagFor(g);
   var p = g.model.home_win_prob, aw = isNum(p) ? Math.round((1 - p) * 100) : null, hw = isNum(p) ? 100 - aw : null;
@@ -302,11 +401,9 @@ function card(g){
   var leans = el('div', {});
   if (g.leans.length) g.leans.forEach(function(l){ leans.appendChild(leanRow(l)); });
   else leans.appendChild(el('span', {text: 'No tracked lean tonight'}));
-  var box = detailsBox(g);
-  var btn = el('button', {type: 'button', cls: 'linkbtn', 'aria-expanded': 'false', text: 'Details →'});
-  btn.addEventListener('click', function(){ box.hidden = !box.hidden; btn.setAttribute('aria-expanded', String(!box.hidden)); btn.textContent = box.hidden ? 'Details →' : 'Hide details'; });
+  var btn = el('button', {type: 'button', cls: 'linkbtn', 'aria-haspopup': 'dialog', text: 'Details \u2192'});
+  btn.addEventListener('click', function(){ openDrawer(g, btn); });
   foot.appendChild(el('div', {cls: 'row'}, [leans, btn]));
-  foot.appendChild(box);
   a.appendChild(foot);
   return a;
 }
@@ -401,18 +498,354 @@ function slateTable(games){
   nx.appendChild(ul);
 })();
 
-/* ---------- games tab (sortable table; details drawer arrives in step 3) */
+/* ---------- games tab: sortable table; a row opens the details drawer */
+function gapNum(g){ return (isNum(g.model.home_spread) && isNum(g.market.home_spread)) ? g.model.home_spread - g.market.home_spread : null; }
+function totNum(g){ return (isNum(g.model.total) && isNum(g.market.total)) ? g.model.total - g.market.total : null; }
 (function gamesTab(){
-  var games = D.games || [];
-  document.getElementById('g-sub').textContent = dayTitle(M.game_date) + ' · ' + games.length + ' game' + (games.length === 1 ? '' : 's');
-  document.getElementById('games-table').appendChild(games.length ? slateTable(games) : el('div', {cls: 'card empty', text: 'No games today.'}));
+  var games = D.games || [], box = document.getElementById('games-table');
+  document.getElementById('g-sub').textContent = dayTitle(M.game_date) + ' · ' + games.length + ' game' + (games.length === 1 ? '' : 's') + ' · select a row for details';
+  if (!games.length){ box.appendChild(el('div', {cls: 'card empty', text: 'No games today.'})); return; }
+  var cols = [
+    {h: 'Tip (ET)', l: 1, v: function(g){ return g.tip_utc; }, f: function(g){ return tipTime(g.tip_utc); }},
+    {h: 'Game', l: 1, v: function(g){ return g.away.code + g.home.code; }, f: function(g){ return g.away.code + ' @ ' + g.home.code; }},
+    {h: 'Model line', v: function(g){ return g.model.home_spread; }, f: function(g){ return g.home.code + ' ' + line(g.model.home_spread); }},
+    {h: 'Market line', v: function(g){ return g.market.home_spread; }, f: function(g){ return isNum(g.market.home_spread) ? g.home.code + ' ' + line(g.market.home_spread) : DASH; }},
+    {h: 'Spread gap', v: function(g){ var d = gapNum(g); return d == null ? null : Math.abs(d); }, f: function(g){ return gapWords(g).spread || DASH; }},
+    {h: 'Model total', v: function(g){ return g.model.total; }, f: function(g){ return f1(g.model.total); }},
+    {h: 'Market total', v: function(g){ return g.market.total; }, f: function(g){ return f1(g.market.total); }},
+    {h: 'Total gap', v: function(g){ var d = totNum(g); return d == null ? null : Math.abs(d); }, f: function(g){ return gapWords(g).total || DASH; }},
+    {h: 'Home win', v: function(g){ return g.model.home_win_prob; }, f: function(g){ return isNum(g.model.home_win_prob) ? g.home.code + ' ' + pct(g.model.home_win_prob) : DASH; }},
+    {h: 'Leans', v: function(g){ return g.leans.length; }, f: function(g){ return g.leans.map(function(l){ return (l.type === 'bet' ? 'Bet ' : '') + (l.market === 'spread' ? l.side + ' ' + line(l.line) : l.side + ' ' + f1(l.line)); }).join(', ') || DASH; }}];
+  var sortCol = 0, dir = 1, t = el('table', {cls: 'data'}), tb = el('tbody'), ths = [];
+  var tr = el('tr');
+  cols.forEach(function(c, i){
+    var b = el('button', {type: 'button', text: c.h});
+    var th = el('th', {cls: 'sort' + (c.l ? ' l' : ''), scope: 'col', 'aria-sort': i === 0 ? 'ascending' : 'none'}, [b]);
+    b.addEventListener('click', function(){ dir = sortCol === i ? -dir : 1; sortCol = i; draw(); });
+    ths.push(th); tr.appendChild(th);
+  });
+  t.appendChild(el('thead', {}, [tr])); t.appendChild(tb);
+  function draw(){
+    var c = cols[sortCol];
+    var rows = games.slice().sort(function(a, b){
+      var x = c.v(a), y = c.v(b);
+      if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;   // nulls last
+      return (x < y ? -1 : x > y ? 1 : 0) * dir;
+    });
+    ths.forEach(function(th, i){ th.setAttribute('aria-sort', i === sortCol ? (dir > 0 ? 'ascending' : 'descending') : 'none'); });
+    tb.textContent = '';
+    rows.forEach(function(g){
+      var r = el('tr', {cls: 'click', tabindex: '0', 'aria-label': g.away.name + ' at ' + g.home.name + ', open details'},
+        cols.map(function(c){ return el('td', {cls: c.l ? 'l' : null, text: c.f(g)}); }));
+      r.addEventListener('click', function(){ openDrawer(g, r); });
+      r.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDrawer(g, r); } });
+      tb.appendChild(r);
+    });
+  }
+  draw();
+  box.appendChild(el('div', {cls: 'tablewrap'}, [t]));
 })();
 
-/* ---------- track record (headline + seasons + ledger; charts arrive in step 3) */
+/* ---------- charts: drawn at the container's real width so text stays at its true size */
+var CHARTS = [];
+function chartBox(draw){ var b = el('div'); CHARTS.push({box: b, draw: draw, w: 0}); return b; }
+function redraw(){
+  CHARTS.forEach(function(c){
+    var w = c.box.clientWidth;
+    if (!w || w === c.w) return;
+    c.w = w; c.box.textContent = ''; c.draw(c.box, w);
+  });
+}
+var resizeT; window.addEventListener('resize', function(){ clearTimeout(resizeT); resizeT = setTimeout(redraw, 120); });
+function niceTicks(lo, hi, n){
+  var step = (hi - lo) / (n || 4), mag = Math.pow(10, Math.floor(Math.log10(step)));
+  step = [1, 2, 2.5, 5, 10].map(function(m){ return m * mag; }).filter(function(s){ return s >= step; })[0];
+  var out = []; for (var v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+function scale(d0, d1, r0, r1){ return function(v){ return r0 + (v - d0) / ((d1 - d0) || 1) * (r1 - r0); }; }
+function yAxis(svg, ticks, y, x0, x1, fmt){
+  ticks.forEach(function(t){
+    svg.appendChild(sv('line', {x1: x0, x2: x1, y1: y(t), y2: y(t), stroke: 'var(--grid)', 'stroke-width': 1}));
+    svg.appendChild(sv('text', {x: x0 - 6, y: y(t) + 4, 'text-anchor': 'end', 'font-size': 11.5, fill: 'var(--ink2)'}, fmt(t)));
+  });
+}
+function monthTicks(svg, dates, x, yb){
+  var seen = {};
+  dates.forEach(function(d, i){
+    var k = d.slice(0, 7); if (seen[k]) return; seen[k] = 1;
+    if (i > dates.length - 4 && i > 0) return;
+    svg.appendChild(sv('text', {x: x(i), y: yb, 'font-size': 11.5, fill: 'var(--ink2)'}, new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {timeZone: 'UTC', month: 'short'})));
+  });
+}
+function crosshair(svg, x0, x1, yt, yb, xs, onAt){
+  var ch = sv('line', {x1: 0, x2: 0, y1: yt, y2: yb, stroke: 'var(--ink2)', 'stroke-width': 1, visibility: 'hidden'});
+  svg.appendChild(ch);
+  var hit = sv('rect', {x: x0, y: yt, width: x1 - x0, height: yb - yt, fill: 'transparent', style: 'cursor:crosshair'});
+  function move(e){
+    var r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (svg.viewBox.baseVal.width / r.width);
+    var i = 0, best = 1e9; xs.forEach(function(xx, j){ var d = Math.abs(xx - px); if (d < best){ best = d; i = j; } });
+    ch.setAttribute('x1', xs[i]); ch.setAttribute('x2', xs[i]); ch.setAttribute('visibility', 'visible');
+    onAt(i, e.clientX, e.clientY);
+  }
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', function(){ ch.setAttribute('visibility', 'hidden'); hideTip(); });
+  svg.appendChild(hit);
+}
+function endLabels(svg, items, x){            // [{y, text, color}] kept 14px apart
+  items.sort(function(a, b){ return a.y - b.y; });
+  for (var i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + 15);
+  items.forEach(function(it){ svg.appendChild(sv('text', {x: x, y: it.y + 4, 'font-size': 12, 'font-weight': 600, fill: it.color}, it.text)); });
+}
+function viewData(head, rows){
+  var t = el('table', {cls: 'data'});
+  t.appendChild(el('thead', {}, [el('tr', {}, head.map(function(h, i){ return el('th', {cls: i === 0 ? 'l' : null, scope: 'col', text: h}); }))]));
+  t.appendChild(el('tbody', {}, rows.map(function(r){ return el('tr', {}, r.map(function(v, i){ return el('td', {cls: i === 0 ? 'l' : null, text: v}); })); })));
+  return el('details', {}, [el('summary', {text: 'View data'}), el('div', {cls: 'tablewrap'}, [t])]);
+}
+function fig(title, cap, kids){ return el('section', {cls: 'fig'}, [el('h3', {text: title}), el('p', {cls: 'cap', text: cap})].concat(kids)); }
+function legend(items){ return el('div', {cls: 'legend'}, items.map(function(it){ return el('span', {}, [el('i', {cls: it[2] || '', style: 'background:' + it[1]}), it[0]]); })); }
+
+/* season dumbbell */
+function seasonDumbbell(seasons){
+  return chartBox(function(box, w){
+    var narrow = w < 560, left = narrow ? 92 : 170, right = narrow ? 92 : 150, rowH = narrow ? 42 : 34, top = 8, bottom = 28;
+    var h = top + rowH * seasons.length + bottom;
+    var lo = Math.min.apply(null, seasons.map(function(s){ return Math.min(s.model_mae, s.close_mae); })) - 0.15;
+    var hi = Math.max.apply(null, seasons.map(function(s){ return Math.max(s.model_mae, s.close_mae); })) + 0.15;
+    var x = scale(lo, hi, left, w - right), svg = sv('svg', {'class': 'chart', viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img',
+      'aria-label': 'Average miss by season: the model sits to the right of the closing line in every season'});
+    niceTicks(lo, hi, narrow ? 3 : 5).forEach(function(t){
+      svg.appendChild(sv('line', {x1: x(t), x2: x(t), y1: top, y2: h - bottom, stroke: 'var(--grid)'}));
+      svg.appendChild(sv('text', {x: x(t), y: h - 8, 'text-anchor': 'middle', 'font-size': 11.5, fill: 'var(--ink2)'}, t.toFixed(1)));
+    });
+    seasons.forEach(function(s, i){
+      var cy = top + rowH * i + rowH / 2, cur = s.season === TR.season, gap = s.model_mae - s.close_mae;
+      var g = sv('g', {tabindex: '0', role: 'img', 'aria-label': s.season + ', ' + s.use + ': model ' + s.model_mae.toFixed(2) + ', closing line ' + s.close_mae.toFixed(2)});
+      g.appendChild(sv('rect', {x: 0, y: cy - rowH / 2, width: w, height: rowH, fill: 'transparent'}));
+      g.appendChild(sv('text', {x: 0, y: narrow ? cy - 2 : cy + 4, 'font-size': 13, 'font-weight': cur ? 700 : 500, fill: 'var(--ink)'}, s.season));
+      g.appendChild(sv('text', {x: narrow ? 0 : 66, y: narrow ? cy + 13 : cy + 4, 'font-size': 11.5, fill: 'var(--ink2)'}, s.use));
+      g.appendChild(sv('line', {x1: x(s.close_mae), x2: x(s.model_mae), y1: cy, y2: cy, stroke: 'var(--ink2)', 'stroke-width': 2, opacity: '.5'}));
+      g.appendChild(sv('circle', {cx: x(s.close_mae), cy: cy, r: 6, fill: 'var(--market)', stroke: 'var(--card)', 'stroke-width': 2}));
+      g.appendChild(sv('circle', {cx: x(s.model_mae), cy: cy, r: 6, fill: 'var(--model)', stroke: 'var(--card)', 'stroke-width': 2}));
+      g.appendChild(sv('text', {x: w - right + 14, y: cy + 4, 'font-size': 12.5, 'font-weight': 600, fill: gap > 0 ? 'var(--bad)' : 'var(--good)'}, s2(gap) + (narrow ? '' : (gap > 0 ? ' model worse' : ' model better'))));
+      function on(e){ var r = g.getBoundingClientRect(); showTip(e.clientX || r.left + 40, e.clientY || r.top, s.season + ' · ' + s.use + ' · ' + s.games + ' games',
+        [['Model', f2(s.model_mae)], ['Closing line', f2(s.close_mae)], ['Gap', s2(gap)]]); }
+      g.addEventListener('pointermove', on); g.addEventListener('focus', on); g.addEventListener('pointerleave', hideTip); g.addEventListener('blur', hideTip);
+      svg.appendChild(g);
+    });
+    box.appendChild(svg);
+  });
+}
+
+/* rolling 100-game miss, with a thin gap panel */
+function rollingChart(R){
+  return chartBox(function(box, w){
+    var L = 40, Rr = w < 560 ? 86 : 96, T = 10, H = w < 560 ? 200 : 250, gapH = 70, B = 24, h = T + H + 18 + gapH + B;
+    var dates = R.map(function(r){ return r.date; }), n = R.length;
+    var vals = R.map(function(r){ return r.model_mae_100; }).concat(R.map(function(r){ return r.close_mae_100; }));
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.08 || 0.5;
+    lo -= pad; hi += pad;
+    var x = scale(0, n - 1, L, w - Rr), y = scale(lo, hi, T + H, T);
+    var svg = sv('svg', {'class': 'chart', viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img',
+      'aria-label': 'Rolling 100-game average miss: the model line runs above the closing-line line'});
+    yAxis(svg, niceTicks(lo, hi, 4), y, L, w - Rr, function(t){ return t.toFixed(1); });
+    function path(key, color){ svg.appendChild(sv('polyline', {points: R.map(function(r, i){ return x(i).toFixed(1) + ',' + y(r[key]).toFixed(1); }).join(' '), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round'})); }
+    path('close_mae_100', 'var(--market)'); path('model_mae_100', 'var(--model)');
+    var last = R[n - 1];
+    endLabels(svg, [{y: y(last.model_mae_100), text: 'Model ' + last.model_mae_100.toFixed(1), color: 'var(--model)'},
+                    {y: y(last.close_mae_100), text: 'Close ' + last.close_mae_100.toFixed(1), color: 'var(--market-text)'}], w - Rr + 8);
+    // gap panel
+    var g0 = T + H + 18, gaps = R.map(function(r){ return r.model_mae_100 - r.close_mae_100; });
+    var gm = Math.max(0.2, Math.max.apply(null, gaps.map(Math.abs))) * 1.1, gy = scale(-gm, gm, g0 + gapH, g0);
+    svg.appendChild(sv('line', {x1: L, x2: w - Rr, y1: gy(0), y2: gy(0), stroke: 'var(--ink2)', 'stroke-width': 1}));
+    svg.appendChild(sv('text', {x: L - 6, y: gy(0) + 4, 'text-anchor': 'end', 'font-size': 11.5, fill: 'var(--ink2)'}, '0'));
+    svg.appendChild(sv('polygon', {points: x(0) + ',' + gy(0) + ' ' + gaps.map(function(v, i){ return x(i).toFixed(1) + ',' + gy(v).toFixed(1); }).join(' ') + ' ' + x(n - 1) + ',' + gy(0), fill: 'var(--bad)', opacity: '.25'}));
+    svg.appendChild(sv('polyline', {points: gaps.map(function(v, i){ return x(i).toFixed(1) + ',' + gy(v).toFixed(1); }).join(' '), fill: 'none', stroke: 'var(--bad)', 'stroke-width': 1.5}));
+    svg.appendChild(sv('text', {x: w - Rr + 8, y: gy(gaps[n - 1]) + 4, 'font-size': 12, 'font-weight': 600, fill: 'var(--bad)'}, 'Gap ' + s2(gaps[n - 1])));
+    svg.appendChild(sv('text', {x: L, y: g0 - 4, 'font-size': 11.5, fill: 'var(--ink2)'}, w < 560 ? 'Gap (above 0 = model worse)' : 'Gap: model miss minus close miss (above 0 = model worse)'));
+    monthTicks(svg, dates, x, h - 6);
+    var xs = R.map(function(r, i){ return x(i); });
+    crosshair(svg, L, w - Rr, T, g0 + gapH, xs, function(i, cx, cy){
+      var r = R[i]; showTip(cx, cy, 'Through ' + shortDate(r.date), [['Model', f2(r.model_mae_100)], ['Closing line', f2(r.close_mae_100)], ['Gap', s2(r.model_mae_100 - r.close_mae_100)]]);
+    });
+    box.appendChild(svg);
+  });
+}
+
+/* results by size of disagreement */
+function disagreementChart(Bk){
+  return chartBox(function(box, w){
+    var L = 44, Rr = 16, T = 18, H = 220, B = 46, h = T + H + B;
+    var maxR = Math.max(0.65, Math.max.apply(null, Bk.map(function(b){ return b.model_side_cover_rate || 0; })) + 0.1);
+    var y = scale(0, maxR, T + H, T), bw = (w - L - Rr) / Bk.length;
+    var svg = sv('svg', {'class': 'chart', viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': 'Share of games the model side covered, by size of disagreement with the close'});
+    yAxis(svg, niceTicks(0, maxR, 4), y, L, w - Rr, function(t){ return Math.round(t * 100) + '%'; });
+    Bk.forEach(function(b, i){
+      var cx = L + bw * i + bw / 2, bwid = Math.min(70, bw * 0.55), rate = b.model_side_cover_rate;
+      if (isNum(rate)){
+        var g = sv('g', {tabindex: '0', role: 'img', 'aria-label': b.bucket + ' pts: covered ' + pct(rate) + ' of ' + b.decided});
+        g.appendChild(sv('rect', {x: cx - bwid / 2, y: y(rate), width: bwid, height: y(0) - y(rate), rx: 4, fill: 'var(--model)'}));
+        g.appendChild(sv('rect', {x: cx - bwid / 2, y: y(rate) + 4, width: bwid, height: Math.max(0, y(0) - y(rate) - 4), fill: 'var(--model)'}));
+        g.appendChild(sv('text', {x: cx, y: y(rate) + 18, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: 'var(--card)'}, pct(rate)));
+        function on(e){ var r = g.getBoundingClientRect(); showTip(e.clientX || r.left, e.clientY || r.top, 'Model and close differed by ' + b.bucket + ' pts', [['Model side covered', pct(rate)], ['Games (decided)', b.decided + ' of ' + b.n]]); }
+        g.addEventListener('pointermove', on); g.addEventListener('focus', on); g.addEventListener('pointerleave', hideTip); g.addEventListener('blur', hideTip);
+        svg.appendChild(g);
+      } else svg.appendChild(sv('text', {x: cx, y: y(0) - 6, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--ink2)'}, DASH));
+      svg.appendChild(sv('text', {x: cx, y: T + H + 18, 'text-anchor': 'middle', 'font-size': 12.5, fill: 'var(--ink)'}, b.bucket + ' pts'));
+      svg.appendChild(sv('text', {x: cx, y: T + H + 34, 'text-anchor': 'middle', 'font-size': 11.5, fill: 'var(--ink2)'}, 'n = ' + b.n));
+    });
+    svg.appendChild(sv('line', {x1: L, x2: w - Rr, y1: y(BE), y2: y(BE), stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4'}));
+    svg.appendChild(sv('text', {x: w - Rr, y: y(BE) - 6, 'text-anchor': 'end', 'font-size': 12, 'font-weight': 600, fill: 'var(--ink)'}, pct1(BE) + ' needed to profit at −110'));
+    box.appendChild(svg);
+  });
+}
+
+/* signed error histogram: model and close side by side in each 2-pt bin */
+function errorChart(E){
+  return chartBox(function(box, w){
+    var L = 40, Rr = 12, T = 10, H = 220, B = 30, h = T + H + B;
+    var lo = E[0].bin, hi = E[E.length - 1].bin + 2, maxN = Math.max.apply(null, E.map(function(e){ return Math.max(e.model_n, e.close_n); }));
+    var x = scale(lo, hi, L, w - Rr), y = scale(0, maxN * 1.08, T + H, T);
+    var svg = sv('svg', {'class': 'chart', viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': 'Histogram of signed misses on the final margin, model and closing line'});
+    yAxis(svg, niceTicks(0, maxN * 1.08, 4), y, L, w - Rr, function(t){ return String(Math.round(t)); });
+    var bw = x(lo + 2) - x(lo), half = Math.max(1, (bw - 3) / 2);
+    E.forEach(function(e){
+      var x0 = x(e.bin) + 1;
+      [[e.close_n, 'var(--market)', 'Closing line'], [e.model_n, 'var(--model)', 'Model']].forEach(function(s, k){
+        if (!s[0]) return;
+        var r = sv('rect', {x: x0 + k * (half + 1), y: y(s[0]), width: half, height: y(0) - y(s[0]), fill: s[1]});
+        r.addEventListener('pointermove', function(ev){ showTip(ev.clientX, ev.clientY, 'Missed by ' + e.bin + ' to ' + (e.bin + 2) + ' pts', [['Model', String(e.model_n)], ['Closing line', String(e.close_n)]]); });
+        r.addEventListener('pointerleave', hideTip);
+        svg.appendChild(r);
+      });
+    });
+    svg.appendChild(sv('line', {x1: x(0), x2: x(0), y1: T, y2: T + H, stroke: 'var(--ink)', 'stroke-width': 1.5}));
+    svg.appendChild(sv('text', {x: x(0) + 5, y: T + 12, 'font-size': 11.5, fill: 'var(--ink2)'}, '0 = exact'));
+    niceTicks(lo, hi, w < 560 ? 4 : 8).forEach(function(t){
+      svg.appendChild(sv('text', {x: x(t), y: h - 8, 'text-anchor': 'middle', 'font-size': 11.5, fill: 'var(--ink2)'}, (t > 0 ? '+' : '') + sign(String(t))));
+    });
+    box.appendChild(svg);
+  });
+}
+
+/* hypothetical units */
+function unitsChart(U){
+  return chartBox(function(box, w){
+    var L = 44, Rr = w < 560 ? 74 : 96, T = 10, H = 230, B = 24, h = T + H + B;
+    var vals = U.map(function(u){ return u.units; }).concat([0]);
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.08 || 1;
+    lo -= pad; hi += pad;
+    var x = scale(0, U.length - 1, L, w - Rr), y = scale(lo, hi, T + H, T);
+    var svg = sv('svg', {'class': 'chart', viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': 'Cumulative hypothetical units taking the model side on every game'});
+    yAxis(svg, niceTicks(lo, hi, 4), y, L, w - Rr, function(t){ return t === 0 ? '0' : (t > 0 ? '+' : '') + sign(String(Math.round(t))); });
+    svg.appendChild(sv('line', {x1: L, x2: w - Rr, y1: y(0), y2: y(0), stroke: 'var(--ink)', 'stroke-width': 1.5}));
+    svg.appendChild(sv('polyline', {points: U.map(function(u, i){ return x(i).toFixed(1) + ',' + y(u.units).toFixed(1); }).join(' '), fill: 'none', stroke: 'var(--model)', 'stroke-width': 2, 'stroke-linejoin': 'round'}));
+    var last = U[U.length - 1];
+    endLabels(svg, [{y: y(last.units), text: s1(last.units) + ' units', color: 'var(--model)'}], w - Rr + 8);
+    monthTicks(svg, U.map(function(u){ return u.date; }), x, h - 6);
+    crosshair(svg, L, w - Rr, T, T + H, U.map(function(u, i){ return x(i); }), function(i, cx, cy){
+      var u = U[i]; showTip(cx, cy, 'Through ' + shortDate(u.date), [['Units', s2(u.units)], ['Games', String(u.games)]]); });
+    box.appendChild(svg);
+  });
+}
+
+/* paper forecasts: units won/lost by day since the model was finalised */
+function paperUnitsChart(P){
+  var pts = [{label: 'Start', date: P.since, units: 0, start: true}].concat(P.units_by_day.map(function(d){
+    return {label: shortDate(d.date), date: d.date, units: d.units, d: d}; }));
+  return chartBox(function(box, w){
+    var L = 44, Rr = w < 560 ? 80 : 104, T = 12, H = w < 560 ? 200 : 240, B = 26, h = T + H + B;
+    var vals = pts.map(function(p){ return p.units; });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = Math.max((hi - lo) * 0.15, 0.5);
+    lo -= pad; hi += pad;
+    var x = scale(0, pts.length - 1, L + 8, w - Rr), y = scale(lo, hi, T + H, T);
+    var svg = sv('svg', {'class': 'chart', viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img',
+      'aria-label': 'Running units won or lost on paper forecasts by date since ' + shortDate(P.since)});
+    yAxis(svg, niceTicks(lo, hi, 4), y, L, w - Rr, function(t){ return t === 0 ? '0' : (t > 0 ? '+' : '') + sign(String(+t.toFixed(1))); });
+    svg.appendChild(sv('line', {x1: L, x2: w - Rr, y1: y(0), y2: y(0), stroke: 'var(--ink)', 'stroke-width': 1.5}));
+    svg.appendChild(sv('polyline', {points: pts.map(function(p, i){ return x(i).toFixed(1) + ',' + y(p.units).toFixed(1); }).join(' '),
+      fill: 'none', stroke: 'var(--model)', 'stroke-width': 2.5, 'stroke-linejoin': 'round'}));
+    pts.forEach(function(p, i){
+      svg.appendChild(sv('circle', {cx: x(i), cy: y(p.units), r: p.start ? 3.5 : 4.5, fill: p.start ? 'var(--card)' : 'var(--model)', stroke: p.start ? 'var(--ink2)' : 'var(--card)', 'stroke-width': 2}));
+    });
+    var step = Math.max(1, Math.ceil(pts.length / (w < 560 ? 4 : 8)));
+    pts.forEach(function(p, i){
+      if (i % step === 0 || i === pts.length - 1)
+        svg.appendChild(sv('text', {x: x(i), y: h - 8, 'text-anchor': 'middle', 'font-size': 11.5, fill: 'var(--ink2)'}, p.label));
+    });
+    var last = pts[pts.length - 1];
+    endLabels(svg, [{y: y(last.units), text: s2(last.units) + ' units', color: 'var(--model)'}], w - Rr + 10);
+    crosshair(svg, L, w - Rr, T, T + H, pts.map(function(p, i){ return x(i); }), function(i, cx, cy){
+      var p = pts[i];
+      if (p.start) return showTip(cx, cy, 'Start · ' + shortDate(P.since), [['Units', '0.00']]);
+      var d = p.d;
+      showTip(cx, cy, 'Through ' + shortDate(d.date), [['Running total', s2(d.units) + ' units'], ['That day', s2(d.day_units) + ' units'],
+        ['Record', d.wins + '–' + d.losses + (d.pushes ? '–' + d.pushes : '')], ['Graded', String(d.graded)]]); });
+    box.appendChild(svg);
+  });
+}
+
+/* paper-forecast ledger with filters and CSV export */
+function ledger(L){
+  var wrap = el('div', {cls: 'ledger'});
+  var teams = {}; L.forEach(function(x){ x.game.split(' @ ').forEach(function(t){ teams[t] = 1; }); });
+  var dates = L.map(function(x){ return x.game_date; }).sort();
+  var from = el('input', {type: 'date', value: dates[0] || '', min: dates[0] || null, max: dates[dates.length - 1] || null});
+  var to = el('input', {type: 'date', value: dates[dates.length - 1] || '', min: dates[0] || null, max: dates[dates.length - 1] || null});
+  var team = el('select', {}, [el('option', {value: '', text: 'All teams'})].concat(Object.keys(teams).sort().map(function(t){ return el('option', {value: t, text: t}); })));
+  var market = el('select', {}, [el('option', {value: '', text: 'Spread and total'}), el('option', {value: 'spread', text: 'Spread'}), el('option', {value: 'total', text: 'Total'})]);
+  var csvBtn = el('button', {type: 'button', cls: 'btn', text: 'Download CSV'});
+  wrap.appendChild(el('div', {cls: 'filters'}, [el('label', {}, ['From', from]), el('label', {}, ['To', to]), el('label', {}, ['Team', team]), el('label', {}, ['Market', market]), csvBtn]));
+  var clv = el('div', {cls: 'clv'}), count = el('p', {cls: 'cap'}), tableBox = el('div');
+  wrap.appendChild(clv); wrap.appendChild(count); wrap.appendChild(tableBox);
+  var head = ['Date', 'Game', 'Market', 'Side', 'Line taken', 'Price', 'Close', 'CLV pts', 'Result'];
+  function fmtClose(x){ return x.market === 'spread' ? lineExact(x.close_line) : (isNum(x.close_line) ? ((Math.abs(x.close_line * 2) % 1) ? f2(x.close_line) : f1(x.close_line)) : DASH); }
+  function cells(x){ var sp = x.market === 'spread';
+    return [shortDate(x.game_date), x.game, sp ? 'Spread' : 'Total', x.side, sp ? lineExact(x.line) : f1(x.line), price(x.price), fmtClose(x), s2(x.clv_pts), {W: 'Won', L: 'Lost', P: 'Push'}[x.result] || DASH]; }
+  function rows(){
+    return L.filter(function(x){
+      return (!from.value || x.game_date >= from.value) && (!to.value || x.game_date <= to.value) &&
+        (!team.value || x.game.split(' @ ').indexOf(team.value) >= 0) && (!market.value || x.market === market.value);
+    });
+  }
+  function draw(){
+    var R = rows();
+    clv.textContent = '';
+    ['spread', 'total'].forEach(function(mk){
+      var m = R.filter(function(x){ return x.market === mk; }), c = m.filter(function(x){ return isNum(x.clv_pts); });
+      var avg = c.length ? c.reduce(function(a, x){ return a + x.clv_pts; }, 0) / c.length : null;
+      clv.appendChild(el('div', {}, [el('b', {text: (mk === 'spread' ? 'Spread' : 'Total') + ': ' + (avg == null ? DASH : s2(avg) + ' pts')}),
+        'Average closing-line value · ' + c.length + ' of ' + m.length + ' have a close' + (m.length ? ' (' + Math.round(c.length / m.length * 100) + '%)' : '')]));
+    });
+    var g = R.filter(function(x){ return x.result; });
+    count.textContent = R.length + ' forecast' + (R.length === 1 ? '' : 's') + ' shown · ' + g.length + ' graded: ' +
+      g.filter(function(x){ return x.result === 'W'; }).length + '–' + g.filter(function(x){ return x.result === 'L'; }).length +
+      (g.some(function(x){ return x.result === 'P'; }) ? '–' + g.filter(function(x){ return x.result === 'P'; }).length : '') + ' (simulated, 1 unit each)';
+    var t = el('table', {cls: 'data'});
+    t.appendChild(el('thead', {}, [el('tr', {}, head.map(function(h, i){ return el('th', {cls: i < 4 ? 'l' : null, scope: 'col', text: h}); }))]));
+    t.appendChild(el('tbody', {}, R.slice().reverse().map(function(x){ return el('tr', {}, cells(x).map(function(v, i){ return el('td', {cls: i < 4 ? 'l' : null, text: v}); })); })));
+    tableBox.textContent = '';
+    tableBox.appendChild(R.length ? el('div', {cls: 'tablewrap'}, [t]) : el('div', {cls: 'card empty', text: 'No forecasts match these filters.'}));
+  }
+  [from, to, team, market].forEach(function(c){ c.addEventListener('change', draw); });
+  csvBtn.addEventListener('click', function(){
+    var cols = ['game_date', 'game', 'market', 'side', 'line', 'price', 'book', 'close_line', 'clv_pts', 'result', 'logged_utc', 'game_id'];
+    var q = function(v){ v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var csv = [cols.join(',')].concat(rows().map(function(x){ return cols.map(function(c){ return q(x[c]); }).join(','); })).join('\n') + '\n';
+    var a = el('a', {href: URL.createObjectURL(new Blob([csv], {type: 'text/csv'})), download: 'paper-forecasts_' + (from.value || 'all') + '_' + (to.value || 'all') + '.csv'});
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  draw();
+  return wrap;
+}
+
+/* ---------- track record */
 (function record(){
   var body = document.getElementById('record-body');
   document.getElementById('r-sub').textContent = 'How the model has done against the betting market, measured the same way every season.';
   if (!S){ body.appendChild(el('div', {cls: 'card empty', text: 'No replay yet.'})); return; }
+  // 1. headline
   body.appendChild(el('div', {cls: 'card'}, [
     el('h3', {style: 'font-size:20px', text: S.gap > 0 ? 'Does the model beat the market? Not yet.' : 'Does the model beat the market? This season, yes.'}),
     el('p', {cls: 'cap', text: TR.season + ' replay: every game this season projected with only what was known before tip, using today’s settings (tuned on 2021–24).'}),
@@ -421,29 +854,72 @@ function slateTable(games){
       el('div', {}, [el('b', {cls: 'c-market', text: f2(S.close_mae)}), 'Closing line: average miss, pts']),
       el('div', {}, [el('b', {cls: S.gap > 0 ? 'c-bad' : 'c-good', text: s2(S.gap)}), S.gap > 0 ? 'Gap (model worse)' : 'Gap (model better)']),
       el('div', {}, [el('b', {text: String(S.games)}), 'Games'])])]));
+  // 2. seasons
   var seasons = TR.seasons || [];
-  var t = el('table', {cls: 'data'});
-  t.appendChild(el('thead', {}, [el('tr', {}, ['Season', 'Use', 'Games', 'Model miss', 'Close miss', 'Gap'].map(function(h, i){ return el('th', {cls: i < 2 ? 'l' : null, scope: 'col', text: h}); }))]));
-  var tb = el('tbody');
-  seasons.forEach(function(s){ tb.appendChild(el('tr', {}, [s.season, s.use, String(s.games), f2(s.model_mae), f2(s.close_mae), s2(s.model_mae - s.close_mae)].map(function(v, i){ return el('td', {cls: i < 2 ? 'l' : null, text: v}); }))); });
-  t.appendChild(tb);
-  body.appendChild(el('h2', {text: 'Average miss on the final margin, by season'}));
-  body.appendChild(el('div', {cls: 'tablewrap'}, [t]));
-  var L = D.paper_forecasts || [], P = D.paper_summary;
-  body.appendChild(el('h2', {text: 'Paper forecasts since ' + shortDate(P.since) + ' (Model ' + M.model_version + ')'}));
-  body.appendChild(el('p', {cls: 'sub', text: P.logged + ' logged · ' + P.graded + ' graded · ' + P.with_close + ' with a close' + (isNum(P.avg_clv_pts) ? ', average closing-line value ' + s2(P.avg_clv_pts) + ' pts' : '') + (isNum(P.simulated_units) ? ' · ' + s2(P.simulated_units) + ' units simulated, 1 unit per graded pick' : '') + '.'}));
-  var lt = el('table', {cls: 'data'});
-  lt.appendChild(el('thead', {}, [el('tr', {}, ['Date', 'Game', 'Market', 'Side', 'Line taken', 'Price', 'Close', 'CLV pts', 'Result'].map(function(h, i){ return el('th', {cls: i < 4 ? 'l' : null, scope: 'col', text: h}); }))]));
-  var lb = el('tbody');
-  L.slice().reverse().forEach(function(x){
-    var sp = x.market === 'spread';
-    lb.appendChild(el('tr', {}, [shortDate(x.game_date), x.game, sp ? 'Spread' : 'Total', x.side, sp ? lineExact(x.line) : f1(x.line), price(x.price),
-      sp ? lineExact(x.close_line) : (isNum(x.close_line) ? ((Math.abs(x.close_line * 2) % 1) ? f2(x.close_line) : f1(x.close_line)) : DASH),
-      s2(x.clv_pts), {W: 'Won', L: 'Lost', P: 'Push'}[x.result] || DASH].map(function(v, i){ return el('td', {cls: i < 4 ? 'l' : null, text: v}); })));
-  });
-  lt.appendChild(lb);
-  body.appendChild(L.length ? el('div', {cls: 'tablewrap'}, [lt]) : el('div', {cls: 'card empty', text: 'No paper forecasts logged yet.'}));
-  body.appendChild(el('p', {cls: 'sub', style: 'margin-top:14px', text: 'More charts (rolling accuracy, results by size of disagreement, error distribution) are on the way.'}));
+  if (seasons.length){
+    var gaps = seasons.map(function(s){ return s.model_mae - s.close_mae; });
+    var worse = gaps.filter(function(g){ return g > 0; }).length;
+    var total = seasons.reduce(function(a, s){ return a + s.games; }, 0);
+    body.appendChild(fig(worse === seasons.length ? 'The closing line has been more accurate in all ' + seasons.length + ' seasons' : 'The model beat the close in ' + (seasons.length - worse) + ' of ' + seasons.length + ' seasons',
+      'Average miss on the final margin, pts, by season · ' + total.toLocaleString('en-US') + ' games · closer to the left is better',
+      [legend([['Closing line', 'var(--market)', 'dot'], ['Model', 'var(--model)', 'dot']]), seasonDumbbell(seasons),
+       viewData(['Season', 'Use', 'Games', 'Model', 'Closing line', 'Gap'], seasons.map(function(s){ return [s.season, s.use, String(s.games), f2(s.model_mae), f2(s.close_mae), s2(s.model_mae - s.close_mae)]; }))]));
+  }
+  // 3. rolling
+  var R = TR.rolling || [];
+  if (R.length > 1){
+    var gl = R.map(function(r){ return r.model_mae_100 - r.close_mae_100; });
+    var above = gl.filter(function(g){ return g > 0; }).length;
+    body.appendChild(fig(above === gl.length ? 'Over every 100-game stretch this season, the model missed by more than the close'
+        : 'The model trailed the close in ' + Math.round(above / gl.length * 100) + '% of 100-game stretches this season',
+      'Rolling 100-game average miss on the final margin, pts · ' + TR.season + ' replay, ' + S.games + ' games',
+      [rollingChart(R), viewData(['Through', 'Model', 'Closing line', 'Gap'], R.filter(function(_, i){ return i % 10 === 0 || i === R.length - 1; }).map(function(r){ return [shortDate(r.date), f2(r.model_mae_100), f2(r.close_mae_100), s2(r.model_mae_100 - r.close_mae_100)]; }))]));
+  }
+  // 4 + 5 side by side
+  var Bk = TR.by_disagreement || [], E = TR.errors || [], ES = TR.errors_summary, pair = el('div', {cls: 'grid2'});
+  if (Bk.length){
+    var rates = Bk.filter(function(b){ return isNum(b.model_side_cover_rate); });
+    var anyAbove = rates.some(function(b){ return b.model_side_cover_rate > BE; });
+    var big = Bk[Bk.length - 1];
+    var title = !anyAbove ? 'Bigger disagreements haven’t paid: the model’s side covered under ' + pct1(BE) + ' at every size'
+      : 'The model’s side covered above ' + pct1(BE) + ' only when ' + rates.filter(function(b){ return b.model_side_cover_rate > BE; }).map(function(b){ return b.bucket; }).join(', ') + ' pts apart';
+    pair.appendChild(fig(title, 'Share of games where the model’s side beat the closing spread, by how far the model and the close disagreed · ' + TR.season + ' replay, ' + Bk.reduce(function(a, b){ return a + b.n; }, 0) + ' games',
+      [disagreementChart(Bk), viewData(['Disagreement', 'Games', 'Decided', 'Model side covered'], Bk.map(function(b){ return [b.bucket + ' pts', String(b.n), String(b.decided), pct(b.model_side_cover_rate)]; }))]));
+  }
+  if (E.length && ES){
+    var t2 = ES.model_sd > ES.close_sd ? 'The model’s misses spread wider than the market’s' : 'The model’s misses are no wider than the market’s';
+    pair.appendChild(fig(t2 + ' (SD ' + ES.model_sd.toFixed(1) + ' vs ' + ES.close_sd.toFixed(1) + ' pts)',
+      'Final margin minus forecast margin, 2-pt bins · ' + TR.season + ' replay, ' + ES.n + ' games · above 0 = home team did better than forecast',
+      [legend([['Model', 'var(--model)', 'sq'], ['Closing line', 'var(--market)', 'sq']]), errorChart(E),
+       viewData(['Miss (pts)', 'Model', 'Closing line'], E.map(function(e){ return [e.bin + ' to ' + (e.bin + 2), String(e.model_n), String(e.close_n)]; }))]));
+  }
+  if (pair.children.length) body.appendChild(pair);
+  // 6. hypothetical units
+  var U = TR.units || [];
+  if (U.length > 1){
+    var lastU = U[U.length - 1];
+    body.appendChild(fig('Hypothetical units, model’s side on every game',
+      s1(lastU.units) + ' units over ' + lastU.games + ' games this season, 1 unit on the model’s side against the closing spread at −110 · not a strategy anyone ran, a stress test of the model',
+      [unitsChart(U), viewData(['Through', 'Games', 'Units'], U.filter(function(_, i){ return i % 7 === 0 || i === U.length - 1; }).map(function(u){ return [shortDate(u.date), String(u.games), s2(u.units)]; }))]));
+  }
+  // 7. paper forecasts: running units since the model was finalised
+  var P = D.paper_summary, Lg = D.paper_forecasts || [];
+  var PU = P.units_by_day || [];
+  if (PU.length){
+    var lastP = PU[PU.length - 1];
+    var up = lastP.units >= 0;
+    body.appendChild(fig('Paper forecasts are ' + (up ? 'up ' : 'down ') + Math.abs(lastP.units).toFixed(2) + ' units since ' + shortDate(P.since) + ' (' + lastP.wins + '–' + lastP.losses + (lastP.pushes ? '–' + lastP.pushes : '') + ')',
+      'Running total by date, 1 unit on every tracked lean at the price logged before tip · ' + lastP.graded + ' graded so far, ' + P.target + ' needed before the record means much · simulated, no money staked',
+      [paperUnitsChart(P), viewData(['Through', 'That day', 'Running total', 'Record', 'Graded'], PU.map(function(d){
+        return [shortDate(d.date), s2(d.day_units), s2(d.units), d.wins + '–' + d.losses + (d.pushes ? '–' + d.pushes : ''), String(d.graded)]; }))]));
+  }
+  // 8. ledger
+  body.appendChild(el('section', {cls: 'fig'}, [el('h3', {text: 'Paper forecasts since ' + shortDate(P.since) + ' (Model ' + M.model_version + ')'}),
+    el('p', {cls: 'cap', text: 'Every tracked lean the daily runs logged, at the line and price available then, graded against the closing line. ' +
+      P.graded + ' of ' + P.target + ' graded: too early to judge.'}),
+    Lg.length ? ledger(Lg) : el('div', {cls: 'card empty', text: 'No paper forecasts logged yet.'})]));
+  // 9. calibration
+  body.appendChild(el('section', {cls: 'fig placeholder'}, [el('h3', {text: 'Calibration'}), el('p', {cls: 'cap', style: 'margin:0', text: 'Do 60% forecasts win 60% of the time? Coming in release 3.'})]));
 })();
 
 /* ---------- how it works */
@@ -507,6 +983,7 @@ function slateTable(games){
     document.querySelectorAll('[data-panel]').forEach(function(p){ p.hidden = p.getAttribute('data-panel') !== h; });
     document.querySelectorAll('nav a').forEach(function(a){ if (a.getAttribute('data-tab') === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.title = 'NBA Forecast Lab · ' + document.querySelector('nav a[data-tab="' + h + '"]').textContent;
+    hideTip(); redraw();
   }
   window.addEventListener('hashchange', function(){ show(); window.scrollTo(0, 0); });
   show();
