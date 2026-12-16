@@ -1,164 +1,516 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NBA Forecast Lab · Tonight</title><meta name="robots" content="noindex">
+<title>NBA Forecast Lab · Tonight</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Daily NBA spread and total forecasts from an automated model, compared with the betting market and measured in public.">
 <meta property="og:title" content="NBA Forecast Lab — tonight's forecasts">
 <meta property="og:description" content="Daily NBA spread and total forecasts from an automated model, compared with the betting market and measured in public.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://evan-falke.github.io/nba-predictions/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://evan-falke.github.io/nba-predictions/">
+<!--OG_IMAGE-->
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-.viz-root{color-scheme:light;--plane:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;
---axis:#c2c2c2;--ring:rgba(11,11,11,.10);--s-model:#257de0;--s-close:#f47230;--good:#006c10;--bet:#0aac23;--pick:#666}
-@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--plane:#0b0b0b;
---surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);
---s-model:#338ced;--s-close:#e76624;--good:#53c556;--bet:#0aac23;--pick:#9c9c9c}}
-*{box-sizing:border-box}body{margin:0}
-.viz-root{background:var(--plane);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-main{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 6px}h3{font-size:16px;margin:24px 0 6px}
-.muted{color:var(--ink2)}p.muted{font-size:13px;max-width:72ch}
-.status{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2)}
-.note{margin:12px 0 0;padding:10px 12px;border:1px solid var(--ring);border-radius:8px;background:var(--surface);font-size:13px}
-.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
-.game{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:12px}
-.game header,.game footer{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.game footer{font-size:12px;margin-top:8px;flex-wrap:wrap}
-.matchup{font-weight:600;font-size:16px}.at{color:var(--ink2);font-weight:400}.tip{color:var(--ink2);font-size:13px}
+:root{color-scheme:light;--navy:#14243B;--navy2:#1E3352;--navy-line:#2C4466;--head-ink:#fff;--head-ink2:#A9B8CC;
+--bg:#F4F6FA;--card:#FFFFFF;--line:#E2E8F0;--grid:#EDF1F6;--ink:#14243B;--ink2:#5B6B80;
+--model:#225DB0;--market:#B95C26;--market-text:#A8531F;--good:#17684C;--bad:#A33B43;--amber:#7A5300;--amber-bg:#FFF4D6;
+--tag-bg:#EEF3FA;--tag-line:#D7E2F1;--track:#E6EBF2;--good-bg:#E6F2EC;--muted-bg:#F1F4F8;--accent:#6FA3F0}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--navy:#0B1626;--navy2:#15253D;--navy-line:#2A3F5E;--head-ink2:#A9B8CC;
+--bg:#0E1622;--card:#162131;--line:#26354A;--grid:#1F2C3E;--ink:#E7EDF5;--ink2:#9AABBF;
+--model:#6EA2EC;--market:#E08A55;--market-text:#EE9A66;--good:#5CC59A;--bad:#E57E86;--amber:#F2C66B;--amber-bg:#2E2510;
+--tag-bg:#1D2C42;--tag-line:#2E4363;--track:#26354A;--good-bg:#143326;--muted-bg:#1D2A3B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+font-feature-settings:"tnum" 1,"cv11" 1;-webkit-text-size-adjust:100%}
+a{color:var(--model)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+header.top{background:var(--navy);color:var(--head-ink)}
+.top .row{display:flex;justify-content:space-between;align-items:center;padding:18px 0 14px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:9px;background:#225DB0;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;letter-spacing:-.02em;flex:none}
+.brand b{font-size:18px;letter-spacing:-.01em}.brand small{display:block;color:var(--head-ink2);font-size:12.5px;margin-top:1px}
+.status{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:12.5px;color:#D7E0EC;background:var(--navy2);border:1px solid var(--navy-line);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3DBE84;margin-right:6px;vertical-align:1px}
+.pill.warn .dot{background:#F2C66B}.pill.bad .dot{background:#F07C84}
+nav{display:flex;gap:4px}
+nav a{color:var(--head-ink2);text-decoration:none;font-size:14px;font-weight:500;padding:10px 14px 12px;border-bottom:3px solid transparent}
+nav a:hover{color:#fff}nav a[aria-current="page"]{color:#fff;border-color:var(--accent)}
+nav a:focus-visible,.seg button:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.banner{background:var(--amber-bg);color:var(--amber);border-bottom:1px solid var(--line);font-size:14px;font-weight:600;padding:10px 0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;margin:28px 0 14px;gap:16px;flex-wrap:wrap}
+h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:0}.sub{color:var(--ink2);margin-top:4px}
+h2{font-size:20px;margin:30px 0 6px;letter-spacing:-.01em}h3{font-size:15px;margin:0 0 2px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg button{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;color:var(--ink2);background:none;border:0;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed="true"]{background:var(--model);color:#0B1626}
+.chip,.bar i{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}}
+.note{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--model);
+border-radius:10px;padding:11px 14px;font-size:14px;color:var(--ink2);margin-bottom:18px}
+.note b{color:var(--ink)}.note a{font-weight:600;text-decoration:none;margin-left:auto;white-space:nowrap}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:0 1px 2px rgba(20,36,59,.04);min-width:0}
+.ghead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.teams{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.at{color:var(--ink2);font-weight:500}
+.chip{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.meta{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);white-space:nowrap}
+.tag{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--tag-bg);color:var(--ink);border:1px solid var(--tag-line)}
+.tag.final{background:var(--good-bg);color:var(--good);border-color:transparent}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:18px 0 6px;gap:10px}
+.score .t{font-size:13px;color:var(--ink2)}.score .n{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.score .r{text-align:right}.mid{font-size:11.5px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;text-align:center}
+.result{font-size:13px;color:var(--good);font-weight:600;text-align:center;margin-top:2px}
+.wp{margin:10px 0 16px}.wp .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600;margin-bottom:6px}
+.bar{height:10px;border-radius:6px;background:var(--track);overflow:hidden;display:flex;gap:2px}.bar i{display:block;height:100%}
+.sect{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:600}
+.strip{display:grid;grid-template-columns:72px 1fr 160px;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--grid)}
+.strip .k{font-size:13px;font-weight:600}.strip .k small{display:block;font-size:11.5px;font-weight:500;color:var(--ink2)}
+.strip .v{font-size:13px;text-align:right;color:var(--ink2)}.strip .v b{display:block;font-size:14px;color:var(--ink)}
+.strip svg{width:100%;height:48px;overflow:visible;display:block}
+.gfoot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:13px;color:var(--ink2)}
+.lean{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 0}.lean b{color:var(--ink)}
+.badge{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--good);color:#fff}
+.mini{display:inline-block;width:70px;height:6px;border-radius:4px;background:var(--track);position:relative;margin:0 4px}
+.mini i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--model)}.mini em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.gfoot .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.linkbtn{font:inherit;font-size:13px;color:var(--model);font-weight:600;background:none;border:0;padding:0;cursor:pointer}
+.details{margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:9px;font-size:13px;color:var(--ink2)}
+.details p{margin:4px 0}.details b{color:var(--ink)}
+.row3{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px;margin-top:18px}
+.card .cap{font-size:12.5px;color:var(--ink2);margin:0 0 14px}
+.big{display:flex;gap:22px;align-items:baseline;margin-bottom:12px;flex-wrap:wrap}.big div{font-size:12.5px;color:var(--ink2)}
+.big b{display:block;font-size:24px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.c-model{color:var(--model)!important}.c-market{color:var(--market-text)!important}.c-bad{color:var(--bad)!important}.c-good{color:var(--good)!important}
+.bars{display:grid;grid-template-columns:62px 1fr 44px;gap:6px 10px;align-items:center;font-size:12.5px}
+.bars .t{height:12px;background:var(--grid);border-radius:3px;position:relative}.bars .t i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.bars .cur{font-weight:700}.foot2{font-size:12.5px;color:var(--ink2);margin-top:10px}
+.meter{height:14px;background:var(--grid);border-radius:8px;overflow:hidden;margin:8px 0 6px}.meter i{display:block;height:100%;background:var(--model);min-width:6px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.kv div{background:var(--bg);border-radius:9px;padding:10px 12px;font-size:12.5px;color:var(--ink2)}
+.kv b{display:block;font-size:18px;color:var(--ink)}
+ul.next{margin:0;padding:0;list-style:none}ul.next li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--grid);font-size:13.5px}ul.next li:first-child{border-top:0}
+.st{font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;white-space:nowrap;height:fit-content}
+.st.done{background:var(--good-bg);color:var(--good)}.st.todo{background:var(--muted-bg);color:var(--ink2)}
 table{border-collapse:collapse;font-variant-numeric:tabular-nums}
-.lines{width:100%;margin-top:8px;font-size:13px}.lines th,.lines td{padding:3px 4px;text-align:right;white-space:nowrap}
-.lines th:first-child{text-align:left}.lines thead th{color:var(--ink2);font-weight:500;font-size:12px}
-.tag{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:5px;border:1px solid var(--ring);color:var(--ink);margin-left:6px;white-space:nowrap}
-.mk{padding:8px 0;border-top:1px solid var(--grid)}.mk:first-of-type{border-top:0}
-.mkh{font-weight:600;font-size:14px;margin-bottom:3px}.mkr{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13px}
-.kv .k{color:var(--ink2);cursor:help}.kv b{font-variant-numeric:tabular-nums}
-.game header{flex-wrap:wrap}
-.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;color:#fff}
-.badge.bet{background:var(--bet)}.badge.pick{background:transparent;color:var(--pick);border:1px solid var(--pick)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
-.tile{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:12px}
-.tile .v{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}.tile .l{font-size:13px}.tile .s{font-size:12px;color:var(--ink2)}
-.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
-figure{margin:0;background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:12px;min-width:0}
-figure.wide{grid-column:1/-1}p.muted.cap{margin:0 0 6px;font-size:12px}figcaption{font-weight:600;font-size:14px;margin-bottom:4px}
-.chart{width:100%;height:auto;display:block;font-size:13px;overflow:visible}
-.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--axis);stroke-width:1}
-.tick{fill:var(--ink2);font-size:12px}.endlabel{fill:var(--ink);font-size:12px}
-.series{fill:none;stroke-width:2;stroke-linejoin:round}.series.s-model{stroke:var(--s-model)}.series.s-close{stroke:var(--s-close)}
-.area{stroke:none;opacity:.12}.area.s-model{fill:var(--s-model)}
-.dot{stroke:var(--surface);stroke-width:2}.dot.s-model{fill:var(--s-model)}.dot.s-close{fill:var(--s-close)}
-.stem{stroke:var(--axis);stroke-width:2}.rowlabel{fill:var(--ink);font-size:13px}.rowlabel .muted,.rowlabel.muted{fill:var(--ink2);font-size:11px}
-.rowhit{fill:transparent}.row:hover .rowhit,.row:focus .rowhit{fill:var(--grid)}.row:focus{outline:none}
-.crosshair{stroke:var(--axis);stroke-width:1}.hit{fill:transparent;cursor:crosshair}
-.cdot{stroke:var(--surface);stroke-width:2}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-bottom:4px}
-.key{display:inline-block;margin-right:6px;vertical-align:middle}
-.key.line{width:16px;height:2px}.key.dot{width:10px;height:10px;border-radius:50%}
-.key.s-model{background:var(--s-model)}.key.s-close{background:var(--s-close)}
-details{margin-top:6px;font-size:13px}summary{cursor:pointer;color:var(--ink2)}
-.data{width:100%;font-size:13px;margin-top:6px}.data th,.data td{padding:4px 6px;border-bottom:1px solid var(--grid);text-align:right}
-.data th,.data td{white-space:nowrap}.data th:first-child,.data td:first-child,.data th:nth-child(2),.data td:nth-child(2){text-align:left}
-.data thead th{color:var(--ink2);font-weight:500}
-.tablewrap{overflow-x:auto}
-#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--ring);
-box-shadow:0 2px 8px rgba(0,0,0,.15);border-radius:8px;padding:6px 8px;font-size:12px;display:none;z-index:9}
-#tip .t{color:var(--ink2);margin-bottom:2px}#tip .r{display:flex;align-items:center;gap:6px}#tip b{font-variant-numeric:tabular-nums}
-#tip .k{width:12px;height:2px;display:inline-block}
-footer.page{margin-top:40px;font-size:12px;color:var(--ink2)}
-.only-narrow{display:none}
-@media (max-width:520px){.charts{grid-template-columns:1fr}.games{grid-template-columns:1fr}
-.lines{font-size:12px}.lines th,.lines td{padding:3px 2px}.game{padding:10px}
-.only-wide{display:none}.only-narrow{display:block}}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.data{width:100%;font-size:13px}.data th,.data td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+.data th:first-child,.data td:first-child,.data .l{text-align:left}.data thead th{color:var(--ink2);font-weight:600;font-size:12px}
+.data tbody tr:last-child td{border-bottom:0}
+.empty{padding:28px;text-align:center;color:var(--ink2)}
+footer.page{color:var(--ink2);font-size:12.5px;padding:26px 0 40px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.prose{max-width:760px}.prose p,.prose li{color:var(--ink);font-size:15px}.prose .muted{color:var(--ink2)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 4px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--ink2);position:relative}
+.step b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:10px;right:12px;font-size:12px;font-weight:700;color:var(--model)}
+dl.defs{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;margin:10px 0}dl.defs dt{font-weight:600}dl.defs dd{margin:0;color:var(--ink2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+[hidden]{display:none!important}
+abbr[title],.tip{text-decoration:underline dotted var(--ink2);text-underline-offset:3px;cursor:help}.lean .tip{text-decoration:none}
+@media (max-width:700px){.wrap{padding:0 16px}.top .row{flex-direction:column;align-items:flex-start}.status{justify-content:flex-start}
+nav{overflow-x:auto;scrollbar-width:none;gap:0;margin:0 -7px}nav a{padding:10px 7px 12px;white-space:nowrap;font-size:13.5px}h1{font-size:24px}
+.games{grid-template-columns:1fr}.row3,.two{grid-template-columns:1fr}.card{padding:16px}.score .n{font-size:28px}
+.strip{grid-template-columns:56px 1fr}.strip .v{grid-column:1/-1;text-align:left;display:flex;gap:8px;padding-left:68px}.strip .v b{display:inline}
+.note{flex-wrap:wrap}.note a{margin-left:0}.ghead{flex-direction:column;align-items:flex-start;gap:6px}
+dl.defs{grid-template-columns:1fr}dl.defs dd{margin-bottom:6px}}
 </style></head>
-<body><div class="viz-root"><main>
-<h1>NBA Forecast Lab</h1>
-<div class="status"><span>Automated game forecasts · built by Evan Falke</span><span>Updated 10:28 PM ET, 15 Dec · Close run</span>
-<span>Workbook check passed</span><span>Model V1</span></div>
-<p class="note"><b>Research project.</b> This season the model misses final margins by 0.39 pts more than the closing line. Leans are tracked to measure that, not recommended.</p>
-<section id="today">
-<h2>Tuesday, December 15</h2>
-<p class="muted">2 games · model forecasts compared with the betting market. Spreads are the home team's line.</p>
-<div class="games">
-<article class="game">
-  <header><span class="matchup">San Antonio <span class="at">at</span> Cleveland</span>
-  <span class="tip">8:00 PM ET <span class="tag">Pre-tip line</span></span></header>
-  <div class="mk"><div class="mkh">Spread <span class="badge pick" title="Gap clears the minimum but the expected return is negative: tracked to measure the model, no stake">Tracked lean</span></div><div class="mkr"><span class="kv"><span class="k" title="The model&#x27;s own line (home team) and total">Model</span> <b>CLE +6.8</b></span><span class="kv"><span class="k" title="Consensus line across books">Market</span> <b>CLE +4.5</b></span><span class="kv"><span class="k" title="How far the model is from the market, and which way">Gap</span> <b>2.3 pts toward SAS</b></span><span class="kv"><span class="k" title="Chance the model&#x27;s side wins the bet after blending toward the market; -110 needs 52.4% to break even">Cover chance</span> <b>51%</b> <span class=muted>(needs 52.4%)</span></span></div></div><div class="mk"><div class="mkh">Total <span class="badge pick" title="Gap clears the minimum but the expected return is negative: tracked to measure the model, no stake">Tracked lean</span></div><div class="mkr"><span class="kv"><span class="k" title="The model&#x27;s own line (home team) and total">Model</span> <b>226.7</b></span><span class="kv"><span class="k" title="Consensus line across books">Market</span> <b>222.5</b></span><span class="kv"><span class="k" title="How far the model is from the market, and which way">Gap</span> <b>4.2 pts higher</b></span><span class="kv"><span class="k" title="Chance the model&#x27;s side wins the bet after blending toward the market; -110 needs 52.4% to break even">Cover chance</span> <b>50%</b> <span class=muted>(needs 52.4%)</span></span></div></div>
-  <footer><span>Win probability: SAS 69% · CLE 31%</span></footer>
-  <details><summary>Details</summary><p class="muted">Spread: expected return -3.4% per unit at the consensus price<br>Total: expected return -4.5% per unit at the consensus price</p></details>
-</article>
-<article class="game">
-  <header><span class="matchup">Denver <span class="at">at</span> Portland</span>
-  <span class="tip">11:00 PM ET <span class="tag">Pre-tip line</span></span></header>
-  <div class="mk"><div class="mkh">Spread <span class="badge pick" title="Gap clears the minimum but the expected return is negative: tracked to measure the model, no stake">Tracked lean</span></div><div class="mkr"><span class="kv"><span class="k" title="The model&#x27;s own line (home team) and total">Model</span> <b>POR -0.3</b></span><span class="kv"><span class="k" title="Consensus line across books">Market</span> <b>POR +2.5</b></span><span class="kv"><span class="k" title="How far the model is from the market, and which way">Gap</span> <b>2.8 pts toward POR</b></span><span class="kv"><span class="k" title="Chance the model&#x27;s side wins the bet after blending toward the market; -110 needs 52.4% to break even">Cover chance</span> <b>51%</b> <span class=muted>(needs 52.4%)</span></span></div></div><div class="mk"><div class="mkh">Total <span class="badge pick" title="Gap clears the minimum but the expected return is negative: tracked to measure the model, no stake">Tracked lean</span></div><div class="mkr"><span class="kv"><span class="k" title="The model&#x27;s own line (home team) and total">Model</span> <b>230.8</b></span><span class="kv"><span class="k" title="Consensus line across books">Market</span> <b>234.5</b></span><span class="kv"><span class="k" title="How far the model is from the market, and which way">Gap</span> <b>3.7 pts lower</b></span><span class="kv"><span class="k" title="Chance the model&#x27;s side wins the bet after blending toward the market; -110 needs 52.4% to break even">Cover chance</span> <b>50%</b> <span class=muted>(needs 52.4%)</span></span></div></div>
-  <footer><span>Win probability: DEN 49% · POR 51%</span></footer>
-  <details><summary>Details</summary><p class="muted">Spread: expected return -3.7% per unit at the consensus price<br>Total: expected return -4.1% per unit at the consensus price</p></details>
-</article>
-</div>
+<body>
+<header class="top"><div class="wrap">
+ <div class="row">
+  <div class="brand"><div class="logo" aria-hidden="true">FL</div><div><b>NBA Forecast Lab</b><small>Automated game forecasts · built by Evan Falke</small></div></div>
+  <div class="status" id="pills"></div>
+ </div>
+ <nav aria-label="Sections">
+  <a href="#tonight" data-tab="tonight">Tonight</a><a href="#games" data-tab="games">Games</a>
+  <a href="#record" data-tab="record">Track record</a><a href="#how" data-tab="how">How it works</a>
+ </nav>
+</div></header>
+<div class="banner" id="stale" hidden><div class="wrap" id="stale-text"></div></div>
+<main class="wrap" id="main">
+
+<section data-panel="tonight">
+ <div class="head"><div><h1 id="t-date"></h1><div class="sub" id="t-sub"></div></div>
+  <div class="seg" role="group" aria-label="View"><button type="button" id="v-cards" aria-pressed="true">Cards</button><button type="button" id="v-table" aria-pressed="false">Table</button></div></div>
+ <div class="note" id="research" hidden></div>
+ <section class="games" id="cards" aria-label="Tonight's games"></section>
+ <div id="slate-table" hidden></div>
+ <section class="row3">
+  <div class="card" id="scorecard"></div>
+  <div class="card" id="paper"></div>
+  <div class="card" id="next"></div>
+ </section>
 </section>
-<section id="tracking">
-<h2>Track record</h2>
-<p class="muted">A point-in-time replay of every game this season with today's model settings: each game uses only
-what was known before tip. The settings were tuned on 2021-24, so this season is out of sample. It is a replay, not
-the picks the daily runs actually logged (those are at the bottom).</p>
-<div class="tiles">
-<div class="tile"><div class="v">381</div><div class="l">games replayed</div><div class="s"></div></div>
-<div class="tile"><div class="v">11.23</div><div class="l">Model: average miss on the final margin, pts</div><div class="s">lower is better</div></div>
-<div class="tile"><div class="v">10.84</div><div class="l">Closing line: average miss on the final margin, pts</div><div class="s">the market&#x27;s benchmark</div></div>
-<div class="tile"><div class="v">45%</div><div class="l">Model&#x27;s side covered against the close</div><div class="s">2026-27 replay, 381 games</div></div>
-</div>
-<div class="charts">
-<figure><figcaption>Average miss on the final margin, rolling 100 games</figcaption>
-<div class="legend"><span><i class="key line s-model"></i>Model</span><span><i class="key line s-close"></i>Closing line</span></div><svg id="roll" class="chart line" viewBox="0 0 480 260" role="img" aria-label="Rolling 100-game average miss on the final margin, model and closing line">
-<line class="grid" x1="44" x2="416" y1="169.6" y2="169.6"/><text class="tick" x="38" y="173.6" text-anchor="end">10.0</text><line class="grid" x1="44" x2="416" y1="107.0" y2="107.0"/><text class="tick" x="38" y="111.0" text-anchor="end">11.0</text><line class="grid" x1="44" x2="416" y1="44.5" y2="44.5"/><text class="tick" x="38" y="48.5" text-anchor="end">12.0</text><text class="tick" x="44.0" y="252" text-anchor="start">Nov</text><text class="tick" x="314.1" y="252" text-anchor="start">Dec</text><polyline class="series s-model" points="44.0,47.5 45.3,50.7 46.6,51.3 48.0,55.9 49.3,69.6 50.6,82.4 51.9,83.7 53.3,79.1 54.6,74.9 55.9,90.7 57.2,97.7 58.6,94.9 59.9,90.6 61.2,105.0 62.5,111.7 63.9,112.7 65.2,108.6 66.5,98.8 67.8,93.5 69.2,118.8 70.5,130.2 71.8,143.3 73.1,137.5 74.4,137.3 75.8,143.0 77.1,122.7 78.4,110.8 79.7,110.4 81.1,91.5 82.4,88.4 83.7,90.6 85.0,90.7 86.4,95.0 87.7,97.4 89.0,99.2 90.3,94.0 91.7,81.2 93.0,82.1 94.3,91.2 95.6,89.4 97.0,101.5 98.3,97.0 99.6,103.1 100.9,92.9 102.2,88.3 103.6,80.8 104.9,95.0 106.2,95.2 107.5,89.0 108.9,90.2 110.2,82.7 111.5,80.7 112.8,95.2 114.2,92.0 115.5,75.0 116.8,72.1 118.1,65.5 119.5,63.2 120.8,63.4 122.1,62.9 123.4,50.3 124.8,60.7 126.1,53.3 127.4,66.3 128.7,67.0 130.0,69.9 131.4,71.9 132.7,68.3 134.0,73.5 135.3,72.6 136.7,72.1 138.0,85.1 139.3,92.3 140.6,71.6 142.0,75.3 143.3,72.2 144.6,79.6 145.9,81.7 147.3,79.5 148.6,74.5 149.9,79.2 151.2,65.8 152.6,74.6 153.9,73.1 155.2,89.7 156.5,93.8 157.9,89.5 159.2,84.1 160.5,77.7 161.8,81.1 163.1,86.1 164.5,88.5 165.8,84.8 167.1,72.3 168.4,89.6 169.8,82.8 171.1,83.2 172.4,83.5 173.7,77.2 175.1,91.1 176.4,93.4 177.7,89.9 179.0,84.4 180.4,85.9 181.7,73.9 183.0,61.6 184.3,62.1 185.7,71.8 187.0,67.6 188.3,69.6 189.6,53.3 190.9,57.9 192.3,64.3 193.6,70.0 194.9,67.6 196.2,51.1 197.6,53.5 198.9,61.1 200.2,60.9 201.5,63.7 202.9,53.4 204.2,38.1 205.5,36.1 206.8,30.8 208.2,32.7 209.5,50.2 210.8,63.1 212.1,62.7 213.5,80.4 214.8,85.6 216.1,80.3 217.4,78.2 218.7,75.2 220.1,73.5 221.4,71.5 222.7,69.7 224.0,80.6 225.4,81.3 226.7,84.7 228.0,91.9 229.3,91.6 230.7,86.7 232.0,80.3 233.3,90.0 234.6,80.4 236.0,88.8 237.3,89.4 238.6,94.3 239.9,102.1 241.3,102.0 242.6,103.3 243.9,98.7 245.2,91.7 246.5,95.5 247.9,108.4 249.2,117.6 250.5,129.5 251.8,142.2 253.2,140.2 254.5,132.3 255.8,144.2 257.1,135.1 258.5,138.9 259.8,137.6 261.1,135.4 262.4,133.8 263.8,130.3 265.1,150.3 266.4,153.9 267.7,149.6 269.1,151.7 270.4,150.2 271.7,153.6 273.0,161.3 274.3,151.7 275.7,152.2 277.0,148.2 278.3,149.0 279.6,156.1 281.0,169.0 282.3,172.5 283.6,181.2 284.9,169.3 286.3,168.7 287.6,167.1 288.9,162.3 290.2,159.0 291.6,159.6 292.9,167.0 294.2,160.2 295.5,159.6 296.9,153.3 298.2,140.2 299.5,149.0 300.8,142.3 302.1,150.6 303.5,147.9 304.8,150.8 306.1,155.8 307.4,156.2 308.8,159.0 310.1,150.9 311.4,151.7 312.7,148.6 314.1,150.0 315.4,157.9 316.7,159.8 318.0,154.2 319.4,165.2 320.7,158.7 322.0,172.6 323.3,168.9 324.7,171.6 326.0,166.0 327.3,166.1 328.6,180.6 330.0,176.1 331.3,179.2 332.6,172.5 333.9,173.0 335.2,183.2 336.6,189.9 337.9,196.2 339.2,207.2 340.5,201.2 341.9,202.5 343.2,201.2 344.5,204.3 345.8,197.3 347.2,186.2 348.5,190.0 349.8,178.3 351.1,173.2 352.5,168.2 353.8,170.1 355.1,174.4 356.4,179.5 357.8,159.4 359.1,160.4 360.4,145.3 361.7,146.7 363.0,151.4 364.4,149.7 365.7,152.1 367.0,159.6 368.3,156.8 369.7,156.9 371.0,127.5 372.3,126.8 373.6,115.5 375.0,109.8 376.3,109.4 377.6,109.6 378.9,113.5 380.3,115.8 381.6,94.4 382.9,87.2 384.2,72.6 385.6,71.4 386.9,69.3 388.2,65.4 389.5,77.3 390.8,76.7 392.2,72.0 393.5,76.5 394.8,81.4 396.1,85.9 397.5,81.9 398.8,72.7 400.1,72.6 401.4,70.2 402.8,67.3 404.1,62.1 405.4,56.7 406.7,55.5 408.1,60.0 409.4,60.6 410.7,62.9 412.0,59.4 413.4,51.4 414.7,52.5 416.0,61.4"/><polyline class="series s-close" points="44.0,93.9 45.3,99.5 46.6,98.9 48.0,102.0 49.3,110.8 50.6,120.2 51.9,125.8 53.3,118.3 54.6,116.4 55.9,128.3 57.2,136.4 58.6,128.3 59.9,122.0 61.2,139.6 62.5,150.8 63.9,151.4 65.2,143.3 66.5,135.2 67.8,133.9 69.2,154.6 70.5,169.0 71.8,180.2 73.1,173.3 74.4,172.1 75.8,176.5 77.1,158.9 78.4,147.1 79.7,143.9 81.1,128.3 82.4,127.7 83.7,130.8 85.0,130.2 86.4,132.1 87.7,133.3 89.0,132.1 90.3,130.8 91.7,114.5 93.0,115.8 94.3,123.3 95.6,122.7 97.0,132.7 98.3,130.2 99.6,135.8 100.9,122.0 102.2,120.8 103.6,110.8 104.9,120.2 106.2,119.5 107.5,113.9 108.9,114.5 110.2,108.9 111.5,110.2 112.8,123.3 114.2,120.8 115.5,101.4 116.8,95.1 118.1,87.6 119.5,84.5 120.8,83.3 122.1,82.6 123.4,70.8 124.8,80.1 126.1,73.3 127.4,87.6 128.7,86.4 130.0,90.8 131.4,93.3 132.7,88.3 134.0,92.6 135.3,93.3 136.7,92.0 138.0,107.7 139.3,114.5 140.6,93.9 142.0,97.6 143.3,97.0 144.6,103.9 145.9,105.2 147.3,102.7 148.6,97.6 149.9,104.5 151.2,90.1 152.6,98.3 153.9,95.8 155.2,110.2 156.5,113.3 157.9,108.3 159.2,100.8 160.5,95.1 161.8,97.6 163.1,102.0 164.5,104.5 165.8,102.0 167.1,93.9 168.4,110.8 169.8,102.7 171.1,102.7 172.4,103.9 173.7,97.6 175.1,110.2 176.4,106.4 177.7,102.7 179.0,97.6 180.4,97.6 181.7,90.1 183.0,77.0 184.3,73.3 185.7,83.3 187.0,75.1 188.3,82.0 189.6,66.4 190.9,70.1 192.3,77.0 193.6,80.1 194.9,75.1 196.2,58.2 197.6,63.9 198.9,67.6 200.2,67.0 201.5,70.1 202.9,60.1 204.2,48.9 205.5,47.6 206.8,43.9 208.2,44.5 209.5,61.4 210.8,75.8 212.1,75.1 213.5,88.9 214.8,93.9 216.1,89.5 217.4,87.0 218.7,85.1 220.1,83.9 221.4,79.5 222.7,76.4 224.0,87.6 225.4,86.4 226.7,88.9 228.0,97.0 229.3,97.0 230.7,97.0 232.0,90.8 233.3,105.8 234.6,94.5 236.0,103.3 237.3,106.4 238.6,113.9 239.9,120.8 241.3,119.5 242.6,118.9 243.9,113.9 245.2,107.7 246.5,108.3 247.9,119.5 249.2,130.2 250.5,142.1 251.8,153.3 253.2,150.2 254.5,137.7 255.8,148.3 257.1,137.7 258.5,140.2 259.8,136.4 261.1,133.9 262.4,128.9 263.8,124.5 265.1,142.1 266.4,146.4 267.7,140.2 269.1,139.6 270.4,138.3 271.7,138.9 273.0,147.1 274.3,138.9 275.7,138.3 277.0,134.6 278.3,135.2 279.6,142.1 281.0,157.1 282.3,160.8 283.6,168.3 284.9,158.3 286.3,157.7 287.6,158.9 288.9,157.1 290.2,157.1 291.6,164.0 292.9,170.2 294.2,163.3 295.5,162.1 296.9,159.6 298.2,145.2 299.5,149.6 300.8,143.9 302.1,155.2 303.5,150.8 304.8,151.4 306.1,157.7 307.4,158.3 308.8,165.8 310.1,156.4 311.4,158.9 312.7,158.3 314.1,162.1 315.4,174.0 316.7,177.1 318.0,170.2 319.4,183.3 320.7,174.6 322.0,185.2 323.3,184.6 324.7,186.5 326.0,174.0 327.3,176.5 328.6,190.2 330.0,185.8 331.3,189.6 332.6,184.0 333.9,184.6 335.2,194.0 336.6,200.2 337.9,205.2 339.2,215.2 340.5,210.9 341.9,210.9 343.2,206.5 344.5,209.6 345.8,207.1 347.2,197.7 348.5,202.7 349.8,191.5 351.1,185.8 352.5,181.5 353.8,185.2 355.1,189.6 356.4,194.0 357.8,180.2 359.1,183.3 360.4,167.7 361.7,168.3 363.0,171.5 364.4,174.0 365.7,173.3 367.0,180.2 368.3,178.3 369.7,174.6 371.0,145.2 372.3,148.9 373.6,141.4 375.0,134.6 376.3,135.8 377.6,137.1 378.9,143.9 380.3,144.6 381.6,124.5 382.9,117.7 384.2,103.3 385.6,105.2 386.9,106.4 388.2,100.8 389.5,114.5 390.8,113.3 392.2,112.0 393.5,115.8 394.8,120.2 396.1,125.2 397.5,120.8 398.8,111.4 400.1,115.2 401.4,116.4 402.8,113.9 404.1,110.8 405.4,102.0 406.7,96.4 408.1,100.8 409.4,100.8 410.7,103.3 412.0,100.8 413.4,92.6 414.7,93.3 416.0,101.4"/><text class="endlabel" x="424" y="65.4">Model 11.7</text><text class="endlabel" x="424" y="105.4">Close 11.1</text>
-<line class="crosshair" x1="0" x2="0" y1="16" y2="230" visibility="hidden"/>
-<rect class="hit" x="44" y="16" width="372" height="214"/>
-</svg><script type="application/json" data-for="roll">{"xs": [44.0, 45.3, 46.6, 48.0, 49.3, 50.6, 51.9, 53.3, 54.6, 55.9, 57.2, 58.6, 59.9, 61.2, 62.5, 63.9, 65.2, 66.5, 67.8, 69.2, 70.5, 71.8, 73.1, 74.4, 75.8, 77.1, 78.4, 79.7, 81.1, 82.4, 83.7, 85.0, 86.4, 87.7, 89.0, 90.3, 91.7, 93.0, 94.3, 95.6, 97.0, 98.3, 99.6, 100.9, 102.2, 103.6, 104.9, 106.2, 107.5, 108.9, 110.2, 111.5, 112.8, 114.2, 115.5, 116.8, 118.1, 119.5, 120.8, 122.1, 123.4, 124.8, 126.1, 127.4, 128.7, 130.0, 131.4, 132.7, 134.0, 135.3, 136.7, 138.0, 139.3, 140.6, 142.0, 143.3, 144.6, 145.9, 147.3, 148.6, 149.9, 151.2, 152.6, 153.9, 155.2, 156.5, 157.9, 159.2, 160.5, 161.8, 163.1, 164.5, 165.8, 167.1, 168.4, 169.8, 171.1, 172.4, 173.7, 175.1, 176.4, 177.7, 179.0, 180.4, 181.7, 183.0, 184.3, 185.7, 187.0, 188.3, 189.6, 190.9, 192.3, 193.6, 194.9, 196.2, 197.6, 198.9, 200.2, 201.5, 202.9, 204.2, 205.5, 206.8, 208.2, 209.5, 210.8, 212.1, 213.5, 214.8, 216.1, 217.4, 218.7, 220.1, 221.4, 222.7, 224.0, 225.4, 226.7, 228.0, 229.3, 230.7, 232.0, 233.3, 234.6, 236.0, 237.3, 238.6, 239.9, 241.3, 242.6, 243.9, 245.2, 246.5, 247.9, 249.2, 250.5, 251.8, 253.2, 254.5, 255.8, 257.1, 258.5, 259.8, 261.1, 262.4, 263.8, 265.1, 266.4, 267.7, 269.1, 270.4, 271.7, 273.0, 274.3, 275.7, 277.0, 278.3, 279.6, 281.0, 282.3, 283.6, 284.9, 286.3, 287.6, 288.9, 290.2, 291.6, 292.9, 294.2, 295.5, 296.9, 298.2, 299.5, 300.8, 302.1, 303.5, 304.8, 306.1, 307.4, 308.8, 310.1, 311.4, 312.7, 314.1, 315.4, 316.7, 318.0, 319.4, 320.7, 322.0, 323.3, 324.7, 326.0, 327.3, 328.6, 330.0, 331.3, 332.6, 333.9, 335.2, 336.6, 337.9, 339.2, 340.5, 341.9, 343.2, 344.5, 345.8, 347.2, 348.5, 349.8, 351.1, 352.5, 353.8, 355.1, 356.4, 357.8, 359.1, 360.4, 361.7, 363.0, 364.4, 365.7, 367.0, 368.3, 369.7, 371.0, 372.3, 373.6, 375.0, 376.3, 377.6, 378.9, 380.3, 381.6, 382.9, 384.2, 385.6, 386.9, 388.2, 389.5, 390.8, 392.2, 393.5, 394.8, 396.1, 397.5, 398.8, 400.1, 401.4, 402.8, 404.1, 405.4, 406.7, 408.1, 409.4, 410.7, 412.0, 413.4, 414.7, 416.0], "dates": ["2 Nov", "2 Nov", "2 Nov", "2 Nov", "2 Nov", "2 Nov", "2 Nov", "2 Nov", "4 Nov", "4 Nov", "4 Nov", "4 Nov", "4 Nov", "4 Nov", "4 Nov", "4 Nov", "4 Nov", "4 Nov", "4 Nov", "4 Nov", "4 Nov", "4 Nov", "5 Nov", "5 Nov", "6 Nov", "6 Nov", "6 Nov", "6 Nov", "6 Nov", "6 Nov", "6 Nov", "6 Nov", "6 Nov", "7 Nov", "7 Nov", "7 Nov", "7 Nov", "7 Nov", "7 Nov", "7 Nov", "8 Nov", "8 Nov", "8 Nov", "8 Nov", "8 Nov", "8 Nov", "8 Nov", "9 Nov", "9 Nov", "9 Nov", "9 Nov", "9 Nov", "9 Nov", "9 Nov", "9 Nov", "10 Nov", "10 Nov", "10 Nov", "10 Nov", "10 Nov", "10 Nov", "11 Nov", "11 Nov", "11 Nov", "11 Nov", "11 Nov", "11 Nov", "11 Nov", "11 Nov", "11 Nov", "11 Nov", "12 Nov", "12 Nov", "12 Nov", "12 Nov", "13 Nov", "13 Nov", "13 Nov", "13 Nov", "13 Nov", "13 Nov", "13 Nov", "13 Nov", "13 Nov", "14 Nov", "14 Nov", "14 Nov", "14 Nov", "14 Nov", "15 Nov", "15 Nov", "15 Nov", "15 Nov", "15 Nov", "15 Nov", "15 Nov", "15 Nov", "15 Nov", "16 Nov", "16 Nov", "16 Nov", "16 Nov", "16 Nov", "16 Nov", "16 Nov", "16 Nov", "17 Nov", "17 Nov", "17 Nov", "17 Nov", "17 Nov", "18 Nov", "18 Nov", "18 Nov", "18 Nov", "18 Nov", "18 Nov", "18 Nov", "18 Nov", "18 Nov", "18 Nov", "18 Nov", "18 Nov", "19 Nov", "19 Nov", "19 Nov", "19 Nov", "20 Nov", "20 Nov", "20 Nov", "20 Nov", "20 Nov", "20 Nov", "20 Nov", "20 Nov", "20 Nov", "21 Nov", "21 Nov", "21 Nov", "21 Nov", "21 Nov", "21 Nov", "22 Nov", "22 Nov", "22 Nov", "22 Nov", "22 Nov", "22 Nov", "22 Nov", "23 Nov", "23 Nov", "23 Nov", "23 Nov", "23 Nov", "23 Nov", "23 Nov", "23 Nov", "23 Nov", "23 Nov", "24 Nov", "24 Nov", "24 Nov", "25 Nov", "25 Nov", "25 Nov", "25 Nov", "25 Nov", "25 Nov", "25 Nov", "25 Nov", "25 Nov", "27 Nov", "27 Nov", "27 Nov", "27 Nov", "27 Nov", "27 Nov", "27 Nov", "27 Nov", "27 Nov", "27 Nov", "27 Nov", "28 Nov", "28 Nov", "28 Nov", "28 Nov", "28 Nov", "29 Nov", "29 Nov", "29 Nov", "29 Nov", "29 Nov", "29 Nov", "29 Nov", "29 Nov", "29 Nov", "29 Nov", "30 Nov", "30 Nov", "30 Nov", "30 Nov", "30 Nov", "30 Nov", "30 Nov", "1 Dec", "1 Dec", "1 Dec", "1 Dec", "1 Dec", "1 Dec", "1 Dec", "1 Dec", "2 Dec", "2 Dec", "2 Dec", "2 Dec", "2 Dec", "2 Dec", "2 Dec", "2 Dec", "2 Dec", "2 Dec", "2 Dec", "3 Dec", "3 Dec", "3 Dec", "4 Dec", "4 Dec", "5 Dec", "5 Dec", "6 Dec", "6 Dec", "6 Dec", "6 Dec", "6 Dec", "6 Dec", "6 Dec", "7 Dec", "7 Dec", "7 Dec", "7 Dec", "8 Dec", "8 Dec", "10 Dec", "10 Dec", "10 Dec", "10 Dec", "10 Dec", "10 Dec", "10 Dec", "10 Dec", "10 Dec", "10 Dec", "10 Dec", "10 Dec", "10 Dec", "11 Dec", "12 Dec", "12 Dec", "12 Dec", "12 Dec", "12 Dec", "12 Dec", "12 Dec", "12 Dec", "13 Dec", "13 Dec", "13 Dec", "13 Dec", "13 Dec", "13 Dec", "14 Dec", "14 Dec", "14 Dec", "14 Dec", "14 Dec", "14 Dec", "14 Dec", "14 Dec", "14 Dec", "14 Dec", "14 Dec"], "series": [{"name": "Model", "cls": "s-model", "ys": [47.5, 50.7, 51.3, 55.9, 69.6, 82.4, 83.7, 79.1, 74.9, 90.7, 97.7, 94.9, 90.6, 105.0, 111.7, 112.7, 108.6, 98.8, 93.5, 118.8, 130.2, 143.3, 137.5, 137.3, 143.0, 122.7, 110.8, 110.4, 91.5, 88.4, 90.6, 90.7, 95.0, 97.4, 99.2, 94.0, 81.2, 82.1, 91.2, 89.4, 101.5, 97.0, 103.1, 92.9, 88.3, 80.8, 95.0, 95.2, 89.0, 90.2, 82.7, 80.7, 95.2, 92.0, 75.0, 72.1, 65.5, 63.2, 63.4, 62.9, 50.3, 60.7, 53.3, 66.3, 67.0, 69.9, 71.9, 68.3, 73.5, 72.6, 72.1, 85.1, 92.3, 71.6, 75.3, 72.2, 79.6, 81.7, 79.5, 74.5, 79.2, 65.8, 74.6, 73.1, 89.7, 93.8, 89.5, 84.1, 77.7, 81.1, 86.1, 88.5, 84.8, 72.3, 89.6, 82.8, 83.2, 83.5, 77.2, 91.1, 93.4, 89.9, 84.4, 85.9, 73.9, 61.6, 62.1, 71.8, 67.6, 69.6, 53.3, 57.9, 64.3, 70.0, 67.6, 51.1, 53.5, 61.1, 60.9, 63.7, 53.4, 38.1, 36.1, 30.8, 32.7, 50.2, 63.1, 62.7, 80.4, 85.6, 80.3, 78.2, 75.2, 73.5, 71.5, 69.7, 80.6, 81.3, 84.7, 91.9, 91.6, 86.7, 80.3, 90.0, 80.4, 88.8, 89.4, 94.3, 102.1, 102.0, 103.3, 98.7, 91.7, 95.5, 108.4, 117.6, 129.5, 142.2, 140.2, 132.3, 144.2, 135.1, 138.9, 137.6, 135.4, 133.8, 130.3, 150.3, 153.9, 149.6, 151.7, 150.2, 153.6, 161.3, 151.7, 152.2, 148.2, 149.0, 156.1, 169.0, 172.5, 181.2, 169.3, 168.7, 167.1, 162.3, 159.0, 159.6, 167.0, 160.2, 159.6, 153.3, 140.2, 149.0, 142.3, 150.6, 147.9, 150.8, 155.8, 156.2, 159.0, 150.9, 151.7, 148.6, 150.0, 157.9, 159.8, 154.2, 165.2, 158.7, 172.6, 168.9, 171.6, 166.0, 166.1, 180.6, 176.1, 179.2, 172.5, 173.0, 183.2, 189.9, 196.2, 207.2, 201.2, 202.5, 201.2, 204.3, 197.3, 186.2, 190.0, 178.3, 173.2, 168.2, 170.1, 174.4, 179.5, 159.4, 160.4, 145.3, 146.7, 151.4, 149.7, 152.1, 159.6, 156.8, 156.9, 127.5, 126.8, 115.5, 109.8, 109.4, 109.6, 113.5, 115.8, 94.4, 87.2, 72.6, 71.4, 69.3, 65.4, 77.3, 76.7, 72.0, 76.5, 81.4, 85.9, 81.9, 72.7, 72.6, 70.2, 67.3, 62.1, 56.7, 55.5, 60.0, 60.6, 62.9, 59.4, 51.4, 52.5, 61.4], "values": ["12.0", "11.9", "11.9", "11.8", "11.6", "11.4", "11.4", "11.4", "11.5", "11.3", "11.1", "11.2", "11.3", "11.0", "10.9", "10.9", "11.0", "11.1", "11.2", "10.8", "10.6", "10.4", "10.5", "10.5", "10.4", "10.8", "10.9", "10.9", "11.2", "11.3", "11.3", "11.3", "11.2", "11.2", "11.1", "11.2", "11.4", "11.4", "11.3", "11.3", "11.1", "11.2", "11.1", "11.2", "11.3", "11.4", "11.2", "11.2", "11.3", "11.3", "11.4", "11.4", "11.2", "11.2", "11.5", "11.6", "11.7", "11.7", "11.7", "11.7", "11.9", "11.7", "11.9", "11.7", "11.6", "11.6", "11.6", "11.6", "11.5", "11.6", "11.6", "11.4", "11.2", "11.6", "11.5", "11.6", "11.4", "11.4", "11.4", "11.5", "11.4", "11.7", "11.5", "11.5", "11.3", "11.2", "11.3", "11.4", "11.5", "11.4", "11.3", "11.3", "11.4", "11.6", "11.3", "11.4", "11.4", "11.4", "11.5", "11.3", "11.2", "11.3", "11.4", "11.3", "11.5", "11.7", "11.7", "11.6", "11.6", "11.6", "11.9", "11.8", "11.7", "11.6", "11.6", "11.9", "11.9", "11.7", "11.7", "11.7", "11.9", "12.1", "12.1", "12.2", "12.2", "11.9", "11.7", "11.7", "11.4", "11.3", "11.4", "11.5", "11.5", "11.5", "11.6", "11.6", "11.4", "11.4", "11.4", "11.2", "11.2", "11.3", "11.4", "11.3", "11.4", "11.3", "11.3", "11.2", "11.1", "11.1", "11.1", "11.1", "11.2", "11.2", "11.0", "10.8", "10.6", "10.4", "10.5", "10.6", "10.4", "10.6", "10.5", "10.5", "10.5", "10.6", "10.6", "10.3", "10.3", "10.3", "10.3", "10.3", "10.3", "10.1", "10.3", "10.3", "10.3", "10.3", "10.2", "10.0", "10.0", "9.8", "10.0", "10.0", "10.0", "10.1", "10.2", "10.2", "10.0", "10.2", "10.2", "10.3", "10.5", "10.3", "10.4", "10.3", "10.3", "10.3", "10.2", "10.2", "10.2", "10.3", "10.3", "10.3", "10.3", "10.2", "10.2", "10.2", "10.1", "10.2", "10.0", "10.0", "10.0", "10.1", "10.1", "9.8", "9.9", "9.8", "10.0", "9.9", "9.8", "9.7", "9.6", "9.4", "9.5", "9.5", "9.5", "9.4", "9.6", "9.7", "9.7", "9.9", "9.9", "10.0", "10.0", "9.9", "9.8", "10.2", "10.1", "10.4", "10.4", "10.3", "10.3", "10.3", "10.2", "10.2", "10.2", "10.7", "10.7", "10.9", "11.0", "11.0", "11.0", "10.9", "10.9", "11.2", "11.3", "11.6", "11.6", "11.6", "11.7", "11.5", "11.5", "11.6", "11.5", "11.4", "11.3", "11.4", "11.5", "11.6", "11.6", "11.6", "11.7", "11.8", "11.8", "11.8", "11.7", "11.7", "11.8", "11.9", "11.9", "11.7"]}, {"name": "Close", "cls": "s-close", "ys": [93.9, 99.5, 98.9, 102.0, 110.8, 120.2, 125.8, 118.3, 116.4, 128.3, 136.4, 128.3, 122.0, 139.6, 150.8, 151.4, 143.3, 135.2, 133.9, 154.6, 169.0, 180.2, 173.3, 172.1, 176.5, 158.9, 147.1, 143.9, 128.3, 127.7, 130.8, 130.2, 132.1, 133.3, 132.1, 130.8, 114.5, 115.8, 123.3, 122.7, 132.7, 130.2, 135.8, 122.0, 120.8, 110.8, 120.2, 119.5, 113.9, 114.5, 108.9, 110.2, 123.3, 120.8, 101.4, 95.1, 87.6, 84.5, 83.3, 82.6, 70.8, 80.1, 73.3, 87.6, 86.4, 90.8, 93.3, 88.3, 92.6, 93.3, 92.0, 107.7, 114.5, 93.9, 97.6, 97.0, 103.9, 105.2, 102.7, 97.6, 104.5, 90.1, 98.3, 95.8, 110.2, 113.3, 108.3, 100.8, 95.1, 97.6, 102.0, 104.5, 102.0, 93.9, 110.8, 102.7, 102.7, 103.9, 97.6, 110.2, 106.4, 102.7, 97.6, 97.6, 90.1, 77.0, 73.3, 83.3, 75.1, 82.0, 66.4, 70.1, 77.0, 80.1, 75.1, 58.2, 63.9, 67.6, 67.0, 70.1, 60.1, 48.9, 47.6, 43.9, 44.5, 61.4, 75.8, 75.1, 88.9, 93.9, 89.5, 87.0, 85.1, 83.9, 79.5, 76.4, 87.6, 86.4, 88.9, 97.0, 97.0, 97.0, 90.8, 105.8, 94.5, 103.3, 106.4, 113.9, 120.8, 119.5, 118.9, 113.9, 107.7, 108.3, 119.5, 130.2, 142.1, 153.3, 150.2, 137.7, 148.3, 137.7, 140.2, 136.4, 133.9, 128.9, 124.5, 142.1, 146.4, 140.2, 139.6, 138.3, 138.9, 147.1, 138.9, 138.3, 134.6, 135.2, 142.1, 157.1, 160.8, 168.3, 158.3, 157.7, 158.9, 157.1, 157.1, 164.0, 170.2, 163.3, 162.1, 159.6, 145.2, 149.6, 143.9, 155.2, 150.8, 151.4, 157.7, 158.3, 165.8, 156.4, 158.9, 158.3, 162.1, 174.0, 177.1, 170.2, 183.3, 174.6, 185.2, 184.6, 186.5, 174.0, 176.5, 190.2, 185.8, 189.6, 184.0, 184.6, 194.0, 200.2, 205.2, 215.2, 210.9, 210.9, 206.5, 209.6, 207.1, 197.7, 202.7, 191.5, 185.8, 181.5, 185.2, 189.6, 194.0, 180.2, 183.3, 167.7, 168.3, 171.5, 174.0, 173.3, 180.2, 178.3, 174.6, 145.2, 148.9, 141.4, 134.6, 135.8, 137.1, 143.9, 144.6, 124.5, 117.7, 103.3, 105.2, 106.4, 100.8, 114.5, 113.3, 112.0, 115.8, 120.2, 125.2, 120.8, 111.4, 115.2, 116.4, 113.9, 110.8, 102.0, 96.4, 100.8, 100.8, 103.3, 100.8, 92.6, 93.3, 101.4], "values": ["11.2", "11.1", "11.1", "11.1", "10.9", "10.8", "10.7", "10.8", "10.8", "10.7", "10.5", "10.7", "10.8", "10.5", "10.3", "10.3", "10.4", "10.6", "10.6", "10.2", "10.0", "9.8", "9.9", "10.0", "9.9", "10.2", "10.4", "10.4", "10.7", "10.7", "10.6", "10.6", "10.6", "10.6", "10.6", "10.6", "10.9", "10.9", "10.7", "10.8", "10.6", "10.6", "10.5", "10.8", "10.8", "10.9", "10.8", "10.8", "10.9", "10.9", "11.0", "10.9", "10.7", "10.8", "11.1", "11.2", "11.3", "11.4", "11.4", "11.4", "11.6", "11.4", "11.5", "11.3", "11.3", "11.3", "11.2", "11.3", "11.2", "11.2", "11.2", "11.0", "10.9", "11.2", "11.2", "11.2", "11.1", "11.0", "11.1", "11.2", "11.0", "11.3", "11.1", "11.2", "10.9", "10.9", "11.0", "11.1", "11.2", "11.2", "11.1", "11.0", "11.1", "11.2", "10.9", "11.1", "11.1", "11.1", "11.2", "10.9", "11.0", "11.1", "11.2", "11.2", "11.3", "11.5", "11.5", "11.4", "11.5", "11.4", "11.7", "11.6", "11.5", "11.4", "11.5", "11.8", "11.7", "11.6", "11.6", "11.6", "11.8", "11.9", "11.9", "12.0", "12.0", "11.7", "11.5", "11.5", "11.3", "11.2", "11.3", "11.3", "11.3", "11.4", "11.4", "11.5", "11.3", "11.3", "11.3", "11.2", "11.2", "11.2", "11.3", "11.0", "11.2", "11.1", "11.0", "10.9", "10.8", "10.8", "10.8", "10.9", "11.0", "11.0", "10.8", "10.6", "10.4", "10.3", "10.3", "10.5", "10.3", "10.5", "10.5", "10.5", "10.6", "10.7", "10.7", "10.4", "10.4", "10.5", "10.5", "10.5", "10.5", "10.4", "10.5", "10.5", "10.6", "10.6", "10.4", "10.2", "10.1", "10.0", "10.2", "10.2", "10.2", "10.2", "10.2", "10.1", "10.0", "10.1", "10.1", "10.2", "10.4", "10.3", "10.4", "10.2", "10.3", "10.3", "10.2", "10.2", "10.1", "10.2", "10.2", "10.2", "10.1", "9.9", "9.9", "10.0", "9.8", "9.9", "9.8", "9.8", "9.7", "9.9", "9.9", "9.7", "9.7", "9.7", "9.8", "9.8", "9.6", "9.5", "9.4", "9.3", "9.3", "9.3", "9.4", "9.4", "9.4", "9.6", "9.5", "9.7", "9.7", "9.8", "9.8", "9.7", "9.6", "9.8", "9.8", "10.0", "10.0", "10.0", "9.9", "9.9", "9.8", "9.9", "9.9", "10.4", "10.3", "10.4", "10.6", "10.5", "10.5", "10.4", "10.4", "10.7", "10.8", "11.1", "11.0", "11.0", "11.1", "10.9", "10.9", "10.9", "10.9", "10.8", "10.7", "10.8", "10.9", "10.9", "10.8", "10.9", "10.9", "11.1", "11.2", "11.1", "11.1", "11.1", "11.1", "11.2", "11.2", "11.1"]}]}</script>
-<details><summary>View data</summary><div class="tablewrap"><table class="data"><thead><tr><th>Date</th><th>Model</th><th>Close</th></tr></thead><tbody><tr><td>2026-11-02</td><td>11.90</td><td>11.12</td></tr><tr><td>2026-11-04</td><td>11.19</td><td>10.66</td></tr><tr><td>2026-11-04</td><td>10.42</td><td>9.83</td></tr><tr><td>2026-11-06</td><td>11.26</td><td>10.63</td></tr><tr><td>2026-11-08</td><td>11.16</td><td>10.63</td></tr><tr><td>2026-11-09</td><td>11.42</td><td>10.95</td></tr><tr><td>2026-11-11</td><td>11.74</td><td>11.43</td></tr><tr><td>2026-11-12</td><td>11.35</td><td>10.99</td></tr><tr><td>2026-11-13</td><td>11.66</td><td>11.27</td></tr><tr><td>2026-11-15</td><td>11.30</td><td>11.04</td></tr><tr><td>2026-11-16</td><td>11.27</td><td>11.07</td></tr><tr><td>2026-11-18</td><td>11.79</td><td>11.59</td></tr><tr><td>2026-11-18</td><td>12.10</td><td>11.93</td></tr><tr><td>2026-11-20</td><td>11.46</td><td>11.32</td></tr><tr><td>2026-11-21</td><td>11.32</td><td>11.16</td></tr><tr><td>2026-11-23</td><td>11.13</td><td>10.89</td></tr><tr><td>2026-11-24</td><td>10.55</td><td>10.51</td></tr><tr><td>2026-11-27</td><td>10.31</td><td>10.50</td></tr><tr><td>2026-11-27</td><td>9.81</td><td>10.02</td></tr><tr><td>2026-11-29</td><td>10.26</td><td>10.16</td></tr><tr><td>2026-11-30</td><td>10.30</td><td>10.21</td></tr><tr><td>2026-12-01</td><td>10.01</td><td>9.76</td></tr><tr><td>2026-12-02</td><td>9.67</td><td>9.51</td></tr><tr><td>2026-12-06</td><td>9.86</td><td>9.65</td></tr><tr><td>2026-12-08</td><td>10.29</td><td>9.97</td></tr><tr><td>2026-12-10</td><td>10.96</td><td>10.54</td></tr><tr><td>2026-12-12</td><td>11.47</td><td>10.88</td></tr><tr><td>2026-12-14</td><td>11.63</td><td>10.89</td></tr><tr><td>2026-12-14</td><td>11.73</td><td>11.09</td></tr></tbody></table></div></details>
-</figure>
-<figure><figcaption>Hypothetical units, model's side on every game</figcaption>
-<svg id="units" class="chart line" viewBox="0 0 480 260" role="img" aria-label="Cumulative units taking the model&#x27;s side against the closing spread on every game">
-<line class="grid" x1="44" x2="416" y1="227.9" y2="227.9"/><text class="tick" x="38" y="231.9" text-anchor="end">-60</text><line class="grid" x1="44" x2="416" y1="162.2" y2="162.2"/><text class="tick" x="38" y="166.2" text-anchor="end">-40</text><line class="grid" x1="44" x2="416" y1="96.5" y2="96.5"/><text class="tick" x="38" y="100.5" text-anchor="end">-20</text><line class="grid" x1="44" x2="416" y1="30.8" y2="30.8"/><text class="tick" x="38" y="34.8" text-anchor="end">0</text><line class="axis" x1="44" x2="416" y1="30.8" y2="30.8"/><text class="tick" x="44.0" y="252" text-anchor="start">Oct</text><text class="tick" x="129.8" y="252" text-anchor="start">Nov</text><text class="tick" x="330.2" y="252" text-anchor="start">Dec</text><polyline class="series s-model" points="44.0,34.3 51.2,45.5 58.3,52.0 65.5,53.9 72.6,48.9 79.8,53.1 86.9,51.2 94.1,64.3 101.2,78.5 108.4,75.7 115.5,77.3 122.7,87.7 129.8,94.8 137.0,112.8 144.2,115.5 151.3,115.9 158.5,120.3 165.6,124.4 172.8,109.6 179.9,110.8 187.1,112.1 194.2,125.8 201.4,126.6 208.5,137.4 215.7,128.8 222.8,139.6 230.0,140.6 237.2,144.2 244.3,146.4 251.5,147.0 258.6,157.7 265.8,158.8 272.9,156.6 280.1,138.9 287.2,130.1 294.4,116.4 301.5,134.1 308.7,131.9 315.8,146.1 323.0,150.3 330.2,164.2 337.3,156.8 344.5,166.7 351.6,167.1 358.8,173.7 365.9,190.5 373.1,197.5 380.2,204.0 387.4,215.2 394.5,212.1 401.7,213.2 408.8,214.4 416.0,206.5"/><text class="endlabel" x="424" y="210.5">Units -53</text>
-<line class="crosshair" x1="0" x2="0" y1="16" y2="230" visibility="hidden"/>
-<rect class="hit" x="44" y="16" width="372" height="214"/>
-</svg><script type="application/json" data-for="units">{"xs": [44.0, 51.2, 58.3, 65.5, 72.6, 79.8, 86.9, 94.1, 101.2, 108.4, 115.5, 122.7, 129.8, 137.0, 144.2, 151.3, 158.5, 165.6, 172.8, 179.9, 187.1, 194.2, 201.4, 208.5, 215.7, 222.8, 230.0, 237.2, 244.3, 251.5, 258.6, 265.8, 272.9, 280.1, 287.2, 294.4, 301.5, 308.7, 315.8, 323.0, 330.2, 337.3, 344.5, 351.6, 358.8, 365.9, 373.1, 380.2, 387.4, 394.5, 401.7, 408.8, 416.0], "dates": ["20 Oct", "21 Oct", "22 Oct", "23 Oct", "24 Oct", "25 Oct", "26 Oct", "27 Oct", "28 Oct", "29 Oct", "30 Oct", "31 Oct", "1 Nov", "2 Nov", "4 Nov", "5 Nov", "6 Nov", "7 Nov", "8 Nov", "9 Nov", "10 Nov", "11 Nov", "12 Nov", "13 Nov", "14 Nov", "15 Nov", "16 Nov", "17 Nov", "18 Nov", "19 Nov", "20 Nov", "21 Nov", "22 Nov", "23 Nov", "24 Nov", "25 Nov", "27 Nov", "28 Nov", "29 Nov", "30 Nov", "1 Dec", "2 Dec", "3 Dec", "4 Dec", "5 Dec", "6 Dec", "7 Dec", "8 Dec", "10 Dec", "11 Dec", "12 Dec", "13 Dec", "14 Dec"], "series": [{"name": "Units", "cls": "s-model", "ys": [34.3, 45.5, 52.0, 53.9, 48.9, 53.1, 51.2, 64.3, 78.5, 75.7, 77.3, 87.7, 94.8, 112.8, 115.5, 115.9, 120.3, 124.4, 109.6, 110.8, 112.1, 125.8, 126.6, 137.4, 128.8, 139.6, 140.6, 144.2, 146.4, 147.0, 157.7, 158.8, 156.6, 138.9, 130.1, 116.4, 134.1, 131.9, 146.1, 150.3, 164.2, 156.8, 166.7, 167.1, 173.7, 190.5, 197.5, 204.0, 215.2, 212.1, 213.2, 214.4, 206.5], "values": ["-1", "-4", "-6", "-7", "-6", "-7", "-6", "-10", "-15", "-14", "-14", "-17", "-19", "-25", "-26", "-26", "-27", "-28", "-24", "-24", "-25", "-29", "-29", "-32", "-30", "-33", "-33", "-35", "-35", "-35", "-39", "-39", "-38", "-33", "-30", "-26", "-31", "-31", "-35", "-36", "-41", "-38", "-41", "-42", "-44", "-49", "-51", "-53", "-56", "-55", "-56", "-56", "-53"]}]}</script>
-<details><summary>View data</summary><div class="tablewrap"><table class="data"><thead><tr><th>Date</th><th>Games</th><th>Units</th></tr></thead><tbody><tr><td>2026-10-23</td><td>28</td><td>-7.0</td></tr><tr><td>2026-10-30</td><td>81</td><td>-14.2</td></tr><tr><td>2026-11-07</td><td>139</td><td>-28.5</td></tr><tr><td>2026-11-14</td><td>188</td><td>-29.8</td></tr><tr><td>2026-11-21</td><td>241</td><td>-39.0</td></tr><tr><td>2026-11-29</td><td>296</td><td>-35.1</td></tr><tr><td>2026-12-06</td><td>336</td><td>-48.6</td></tr><tr><td>2026-12-14</td><td>381</td><td>-53.5</td></tr></tbody></table></div></details>
-</figure>
-<figure class="wide"><figcaption>Average miss on the final margin by season (closer to the left is better)</figcaption>
-<div class="legend"><span><i class="key dot s-model"></i>Model</span><span><i class="key dot s-close"></i>Closing line</span></div><div class="only-wide"><svg id="seasons" class="chart dumbbell" viewBox="0 0 960 226" role="img" aria-label="Average miss on the final margin by season, model and closing line"><line class="grid" x1="347.4" x2="347.4" y1="16" y2="196"/><text class="tick" x="347.4" y="216" text-anchor="middle">10.0</text><line class="grid" x1="528.0" x2="528.0" y1="16" y2="196"/><text class="tick" x="528.0" y="216" text-anchor="middle">10.5</text><line class="grid" x1="708.7" x2="708.7" y1="16" y2="196"/><text class="tick" x="708.7" y="216" text-anchor="middle">11.0</text><line class="grid" x1="889.3" x2="889.3" y1="16" y2="196"/><text class="tick" x="889.3" y="216" text-anchor="middle">11.5</text><g class="row" tabindex="0" data-tip="[[&quot;11.08&quot;, &quot;Model&quot;], [&quot;10.70&quot;, &quot;Closing line&quot;], [&quot;+0.38&quot;, &quot;Gap&quot;], [&quot;1323&quot;, &quot;Games&quot;]]" data-title="2021-22"><rect class="rowhit" x="0" y="16.0" width="960" height="30"/><text class="rowlabel" x="8" y="35.0">2021-22<tspan class="muted" dx="6">tuned</tspan></text><line class="stem" x1="600.7" x2="737.3" y1="31.0" y2="31.0"/><circle class="dot s-close" cx="600.7" cy="31.0" r="5"/><circle class="dot s-model" cx="737.3" cy="31.0" r="5"/></g><g class="row" tabindex="0" data-tip="[[&quot;10.10&quot;, &quot;Model&quot;], [&quot;9.82&quot;, &quot;Closing line&quot;], [&quot;+0.27&quot;, &quot;Gap&quot;], [&quot;1320&quot;, &quot;Games&quot;]]" data-title="2022-23"><rect class="rowhit" x="0" y="46.0" width="960" height="30"/><text class="rowlabel" x="8" y="65.0">2022-23<tspan class="muted" dx="6">tuned</tspan></text><line class="stem" x1="284.2" x2="382.0" y1="61.0" y2="61.0"/><circle class="dot s-close" cx="284.2" cy="61.0" r="5"/><circle class="dot s-model" cx="382.0" cy="61.0" r="5"/></g><g class="row" tabindex="0" data-tip="[[&quot;10.99&quot;, &quot;Model&quot;], [&quot;10.65&quot;, &quot;Closing line&quot;], [&quot;+0.34&quot;, &quot;Gap&quot;], [&quot;1319&quot;, &quot;Games&quot;]]" data-title="2023-24"><rect class="rowhit" x="0" y="76.0" width="960" height="30"/><text class="rowlabel" x="8" y="95.0">2023-24<tspan class="muted" dx="6">tuned</tspan></text><line class="stem" x1="582.2" x2="704.9" y1="91.0" y2="91.0"/><circle class="dot s-close" cx="582.2" cy="91.0" r="5"/><circle class="dot s-model" cx="704.9" cy="91.0" r="5"/></g><g class="row" tabindex="0" data-tip="[[&quot;11.01&quot;, &quot;Model&quot;], [&quot;10.64&quot;, &quot;Closing line&quot;], [&quot;+0.37&quot;, &quot;Gap&quot;], [&quot;1320&quot;, &quot;Games&quot;]]" data-title="2024-25"><rect class="rowhit" x="0" y="106.0" width="960" height="30"/><text class="rowlabel" x="8" y="125.0">2024-25<tspan class="muted" dx="6">validation</tspan></text><line class="stem" x1="577.3" x2="710.9" y1="121.0" y2="121.0"/><circle class="dot s-close" cx="577.3" cy="121.0" r="5"/><circle class="dot s-model" cx="710.9" cy="121.0" r="5"/></g><g class="row" tabindex="0" data-tip="[[&quot;11.48&quot;, &quot;Model&quot;], [&quot;11.01&quot;, &quot;Closing line&quot;], [&quot;+0.47&quot;, &quot;Gap&quot;], [&quot;1322&quot;, &quot;Games&quot;]]" data-title="2025-26"><rect class="rowhit" x="0" y="136.0" width="960" height="30"/><text class="rowlabel" x="8" y="155.0">2025-26<tspan class="muted" dx="6">test</tspan></text><line class="stem" x1="710.7" x2="881.8" y1="151.0" y2="151.0"/><circle class="dot s-close" cx="710.7" cy="151.0" r="5"/><circle class="dot s-model" cx="881.8" cy="151.0" r="5"/></g><g class="row" tabindex="0" data-tip="[[&quot;11.23&quot;, &quot;Model&quot;], [&quot;10.84&quot;, &quot;Closing line&quot;], [&quot;+0.39&quot;, &quot;Gap&quot;], [&quot;381&quot;, &quot;Games&quot;]]" data-title="2026-27"><rect class="rowhit" x="0" y="166.0" width="960" height="30"/><text class="rowlabel" x="8" y="185.0">2026-27<tspan class="muted" dx="6">replay</tspan></text><line class="stem" x1="649.4" x2="791.8" y1="181.0" y2="181.0"/><circle class="dot s-close" cx="649.4" cy="181.0" r="5"/><circle class="dot s-model" cx="791.8" cy="181.0" r="5"/></g></svg></div><div class="only-narrow"><svg id="seasons-n" class="chart dumbbell" viewBox="0 0 480 286" role="img" aria-label="Average miss on the final margin by season, model and closing line"><line class="grid" x1="155.9" x2="155.9" y1="16" y2="256"/><text class="tick" x="155.9" y="276" text-anchor="middle">10.0</text><line class="grid" x1="248.0" x2="248.0" y1="16" y2="256"/><text class="tick" x="248.0" y="276" text-anchor="middle">10.5</text><line class="grid" x1="340.1" x2="340.1" y1="16" y2="256"/><text class="tick" x="340.1" y="276" text-anchor="middle">11.0</text><line class="grid" x1="432.2" x2="432.2" y1="16" y2="256"/><text class="tick" x="432.2" y="276" text-anchor="middle">11.5</text><g class="row" tabindex="0" data-tip="[[&quot;11.08&quot;, &quot;Model&quot;], [&quot;10.70&quot;, &quot;Closing line&quot;], [&quot;+0.38&quot;, &quot;Gap&quot;], [&quot;1323&quot;, &quot;Games&quot;]]" data-title="2021-22"><rect class="rowhit" x="0" y="16.0" width="480" height="40"/><text class="rowlabel" x="8" y="35.0">2021-22</text><text class="rowlabel muted" x="8" y="49.0">tuned</text><line class="stem" x1="285.0" x2="354.7" y1="36.0" y2="36.0"/><circle class="dot s-close" cx="285.0" cy="36.0" r="5"/><circle class="dot s-model" cx="354.7" cy="36.0" r="5"/></g><g class="row" tabindex="0" data-tip="[[&quot;10.10&quot;, &quot;Model&quot;], [&quot;9.82&quot;, &quot;Closing line&quot;], [&quot;+0.27&quot;, &quot;Gap&quot;], [&quot;1320&quot;, &quot;Games&quot;]]" data-title="2022-23"><rect class="rowhit" x="0" y="56.0" width="480" height="40"/><text class="rowlabel" x="8" y="75.0">2022-23</text><text class="rowlabel muted" x="8" y="89.0">tuned</text><line class="stem" x1="123.6" x2="173.5" y1="76.0" y2="76.0"/><circle class="dot s-close" cx="123.6" cy="76.0" r="5"/><circle class="dot s-model" cx="173.5" cy="76.0" r="5"/></g><g class="row" tabindex="0" data-tip="[[&quot;10.99&quot;, &quot;Model&quot;], [&quot;10.65&quot;, &quot;Closing line&quot;], [&quot;+0.34&quot;, &quot;Gap&quot;], [&quot;1319&quot;, &quot;Games&quot;]]" data-title="2023-24"><rect class="rowhit" x="0" y="96.0" width="480" height="40"/><text class="rowlabel" x="8" y="115.0">2023-24</text><text class="rowlabel muted" x="8" y="129.0">tuned</text><line class="stem" x1="275.6" x2="338.2" y1="116.0" y2="116.0"/><circle class="dot s-close" cx="275.6" cy="116.0" r="5"/><circle class="dot s-model" cx="338.2" cy="116.0" r="5"/></g><g class="row" tabindex="0" data-tip="[[&quot;11.01&quot;, &quot;Model&quot;], [&quot;10.64&quot;, &quot;Closing line&quot;], [&quot;+0.37&quot;, &quot;Gap&quot;], [&quot;1320&quot;, &quot;Games&quot;]]" data-title="2024-25"><rect class="rowhit" x="0" y="136.0" width="480" height="40"/><text class="rowlabel" x="8" y="155.0">2024-25</text><text class="rowlabel muted" x="8" y="169.0">validation</text><line class="stem" x1="273.1" x2="341.2" y1="156.0" y2="156.0"/><circle class="dot s-close" cx="273.1" cy="156.0" r="5"/><circle class="dot s-model" cx="341.2" cy="156.0" r="5"/></g><g class="row" tabindex="0" data-tip="[[&quot;11.48&quot;, &quot;Model&quot;], [&quot;11.01&quot;, &quot;Closing line&quot;], [&quot;+0.47&quot;, &quot;Gap&quot;], [&quot;1322&quot;, &quot;Games&quot;]]" data-title="2025-26"><rect class="rowhit" x="0" y="176.0" width="480" height="40"/><text class="rowlabel" x="8" y="195.0">2025-26</text><text class="rowlabel muted" x="8" y="209.0">test</text><line class="stem" x1="341.1" x2="428.4" y1="196.0" y2="196.0"/><circle class="dot s-close" cx="341.1" cy="196.0" r="5"/><circle class="dot s-model" cx="428.4" cy="196.0" r="5"/></g><g class="row" tabindex="0" data-tip="[[&quot;11.23&quot;, &quot;Model&quot;], [&quot;10.84&quot;, &quot;Closing line&quot;], [&quot;+0.39&quot;, &quot;Gap&quot;], [&quot;381&quot;, &quot;Games&quot;]]" data-title="2026-27"><rect class="rowhit" x="0" y="216.0" width="480" height="40"/><text class="rowlabel" x="8" y="235.0">2026-27</text><text class="rowlabel muted" x="8" y="249.0">replay</text><line class="stem" x1="309.9" x2="382.5" y1="236.0" y2="236.0"/><circle class="dot s-close" cx="309.9" cy="236.0" r="5"/><circle class="dot s-model" cx="382.5" cy="236.0" r="5"/></g></svg></div>
-<details><summary>View data</summary><div class="tablewrap"><table class="data"><thead><tr><th>Season</th><th>Use</th><th>Games</th><th>Model</th><th>Close</th></tr></thead><tbody><tr><td>2021-22</td><td>tuned</td><td>1323</td><td>11.08</td><td>10.70</td></tr><tr><td>2022-23</td><td>tuned</td><td>1320</td><td>10.10</td><td>9.82</td></tr><tr><td>2023-24</td><td>tuned</td><td>1319</td><td>10.99</td><td>10.65</td></tr><tr><td>2024-25</td><td>validation</td><td>1320</td><td>11.01</td><td>10.64</td></tr><tr><td>2025-26</td><td>test</td><td>1322</td><td>11.48</td><td>11.01</td></tr><tr><td>2026-27</td><td>replay</td><td>381</td><td>11.23</td><td>10.84</td></tr></tbody></table></div></details>
-</figure>
-</div>
-<h3>Paper forecasts since 13 Dec (Model V1)</h3>
-<p class="muted">Logged at the price available, graded against the close. Beating the closing line over a few hundred
-forecasts is the test of a real edge.</p>
-<p><b>15</b> of 300 graded · too early to judge · record <b>9-6</b> (simulated, 1 unit each)</p><p class="muted cap">+2.61 units simulated, 1 unit per graded pick.</p>
-<p>19 logged · 15 graded · average closing-line value +0.19 pts (12 with a close) · beat the close 25%</p><div class="tablewrap"><table class="data"><thead><tr><th>Date</th><th>Game</th><th>Market</th><th>Side</th><th>Line taken</th><th>Price</th><th>Close</th><th>CLV pts</th><th>Result</th><th>Type</th></tr></thead><tbody><tr><td>15 Dec</td><td>DEN @ POR</td><td>Total</td><td>Under</td><td>234.5</td><td>-102</td><td>234.5</td><td>+0.00</td><td>–</td><td>Tracked lean</td></tr><tr><td>15 Dec</td><td>DEN @ POR</td><td>Spread</td><td>POR</td><td>+1.5</td><td>-104</td><td>+2.5</td><td>-1.00</td><td>–</td><td>Tracked lean</td></tr><tr><td>15 Dec</td><td>SAS @ CLE</td><td>Total</td><td>Over</td><td>223.5</td><td>-105</td><td>223.0</td><td>-0.50</td><td>–</td><td>Tracked lean</td></tr><tr><td>15 Dec</td><td>SAS @ CLE</td><td>Spread</td><td>SAS</td><td>-4.5</td><td>-110</td><td>-3.5</td><td>-1.00</td><td>–</td><td>Tracked lean</td></tr><tr><td>14 Dec</td><td>NYK @ HOU</td><td>Spread</td><td>HOU</td><td>-1.5</td><td>-105</td><td>-1.5</td><td>+0.00</td><td>L</td><td>Tracked lean</td></tr><tr><td>14 Dec</td><td>MIN @ UTA</td><td>Total</td><td>Under</td><td>228.5</td><td>-105</td><td>229.0</td><td>-0.50</td><td>L</td><td>Tracked lean</td></tr><tr><td>14 Dec</td><td>NOP @ LAL</td><td>Spread</td><td>LAL</td><td>-7.5</td><td>+100</td><td>-7.5</td><td>+0.00</td><td>W</td><td>Tracked lean</td></tr><tr><td>14 Dec</td><td>MIN @ UTA</td><td>Spread</td><td>MIN</td><td>-5.0</td><td>-101</td><td>-6.0</td><td>+1.00</td><td>L</td><td>Tracked lean</td></tr><tr><td>14 Dec</td><td>ATL @ PHX</td><td>Spread</td><td>ATL</td><td>+1.5</td><td>-101</td><td>+1.5</td><td>+0.00</td><td>L</td><td>Tracked lean</td></tr><tr><td>14 Dec</td><td>NYK @ HOU</td><td>Total</td><td>Over</td><td>212.5</td><td>-107</td><td>215.5</td><td>+3.00</td><td>W</td><td>Tracked lean</td></tr><tr><td>14 Dec</td><td>GSW @ MEM</td><td>Spread</td><td>MEM</td><td>+1.0</td><td>-106</td><td>-1.0</td><td>+2.00</td><td>W</td><td>Tracked lean</td></tr><tr><td>14 Dec</td><td>WAS @ BOS</td><td>Total</td><td>Over</td><td>213.5</td><td>-110</td><td>–</td><td>–</td><td>W</td><td>Tracked lean</td></tr><tr><td>14 Dec</td><td>WAS @ BOS</td><td>Spread</td><td>BOS</td><td>-9.5</td><td>+100</td><td>–</td><td>–</td><td>W</td><td>Tracked lean</td></tr><tr><td>14 Dec</td><td>PHI @ ORL</td><td>Total</td><td>Over</td><td>210.5</td><td>-107</td><td>–</td><td>–</td><td>W</td><td>Tracked lean</td></tr><tr><td>14 Dec</td><td>PHI @ ORL</td><td>Spread</td><td>ORL</td><td>+1.5</td><td>-102</td><td>–</td><td>–</td><td>W</td><td>Tracked lean</td></tr><tr><td>13 Dec</td><td>NOP @ SAC</td><td>Spread</td><td>SAC</td><td>+4.5</td><td>-101</td><td>+5.25</td><td>-0.75</td><td>L</td><td>Tracked lean</td></tr><tr><td>13 Dec</td><td>LAC @ SAS</td><td>Spread</td><td>SAS</td><td>-7.5</td><td>-101</td><td>–</td><td>–</td><td>L</td><td>Tracked lean</td></tr><tr><td>13 Dec</td><td>DET @ IND</td><td>Total</td><td>Over</td><td>218.5</td><td>-105</td><td>–</td><td>–</td><td>W</td><td>Tracked lean</td></tr><tr><td>13 Dec</td><td>BOS @ BKN</td><td>Spread</td><td>BOS</td><td>-7.5</td><td>-105</td><td>–</td><td>–</td><td>W</td><td>Tracked lean</td></tr></tbody></table></div>
+
+<section data-panel="games" hidden>
+ <div class="head"><div><h1>Games</h1><div class="sub" id="g-sub"></div></div></div>
+ <div id="games-table"></div>
 </section>
-<footer class="page">Research only, not betting advice. Data: ESPN, NBA injury reports, The Odds API.
-Built 16 Dec 2026 03:29 UTC · numbers are not edited by hand.</footer>
-</main></div><div id="tip" role="status"></div>
+
+<section data-panel="record" hidden>
+ <div class="head"><div><h1>Track record</h1><div class="sub" id="r-sub"></div></div></div>
+ <div id="record-body"></div>
+</section>
+
+<section data-panel="how" hidden>
+ <div class="head"><div><h1>How it works</h1><div class="sub">An automated forecasting system, measured in public against the betting market.</div></div></div>
+ <div id="how-body" class="prose"></div>
+</section>
+
+<footer class="page"><span>Research only, not betting advice. Data: ESPN, NBA injury reports, The Odds API.</span><span id="built"></span></footer>
+</main>
+
+<script id="payload" type="application/json">{"meta":{"built_utc":"2026-12-16T03:37:42Z","run_type":"close","run_utc":"2026-12-16T03:36:57Z","game_date":"2026-12-15","season":"2026-27","model_version":"V1","model_finalised":"2026-12-13","workbook_check":"pass","stale_after_hours":18,"break_even":0.5238,"min_gap_pts":{"spread":2.0,"total":3.0},"next_game_date":null,"params":{"half_life_days":45.0,"hca_pts":2.0,"b2b_penalty_pts":3.0,"market_blend":0.35,"market_blend_total":0.75,"play_prob_questionable":0.626,"play_prob_probable":0.94}},"games":[{"game_id":"401910115","tip_utc":"2026-12-16T01:00:00Z","status":"live","away":{"code":"SAS","name":"San Antonio","color":"#8A8D8F"},"home":{"code":"CLE","name":"Cleveland","color":"#860038"},"model":{"home_spread":6.8,"total":226.7,"home_win_prob":0.307,"proj_home":109.9,"proj_away":116.8,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":4.5,"total":222.5,"source":"consensus","snapshot":"pretip","snapshot_utc":"2026-12-15T23:57:57Z"},"leans":[{"market":"spread","side":"SAS","line":-4.5,"gap_pts":2.3,"cover_prob":0.506,"expected_return":-0.034,"price":-110.0,"book":"betmgm","logged":{"side":"SAS","line":-4.5,"price":-110.0,"book":"betmgm","run":"morning","logged_utc":"2026-12-15T15:51Z"},"type":"lean"},{"market":"total","side":"Over","line":222.5,"gap_pts":4.2,"cover_prob":0.5,"expected_return":-0.0455,"price":null,"book":null,"logged":{"side":"Over","line":223.5,"price":-105.0,"book":"betmgm","run":"pretip","logged_utc":"2026-12-15T23:15Z"},"type":"lean"}],"result":null},{"game_id":"401910116","tip_utc":"2026-12-16T04:00:00Z","status":"scheduled","away":{"code":"DEN","name":"Denver","color":"#0E2240"},"home":{"code":"POR","name":"Portland","color":"#E03A3E"},"model":{"home_spread":-0.2,"total":230.8,"home_win_prob":0.507,"proj_home":115.5,"proj_away":115.3,"components":{"ratings":null,"home_court":null,"rest":null,"availability":null}},"market":{"home_spread":2.0,"total":234.5,"source":"consensus","snapshot":"pretip","snapshot_utc":"2026-12-16T03:36:57Z"},"leans":[{"market":"spread","side":"POR","line":2.0,"gap_pts":2.2,"cover_prob":0.504,"expected_return":-0.0383,"price":null,"book":null,"logged":{"side":"POR","line":1.5,"price":-104.0,"book":"fanduel","run":"pretip","logged_utc":"2026-12-15T23:15Z"},"type":"lean"},{"market":"total","side":"Under","line":234.5,"gap_pts":3.7,"cover_prob":0.5,"expected_return":-0.0455,"price":-102.0,"book":"lowvig","logged":{"side":"Under","line":234.5,"price":-102.0,"book":"lowvig","run":"pretip","logged_utc":"2026-12-15T23:15Z"},"type":"lean"}],"result":null}],"track_record":{"season":"2026-27","summary":{"games":381,"model_mae":11.23,"close_mae":10.84,"gap":0.39,"model_side_cover_rate":0.451,"hypothetical_units":-53.5},"seasons":[{"season":"2021-22","use":"tuned","games":1323,"model_mae":11.08,"close_mae":10.7},{"season":"2022-23","use":"tuned","games":1320,"model_mae":10.1,"close_mae":9.82},{"season":"2023-24","use":"tuned","games":1319,"model_mae":10.99,"close_mae":10.65},{"season":"2024-25","use":"validation","games":1320,"model_mae":11.01,"close_mae":10.64},{"season":"2025-26","use":"test","games":1322,"model_mae":11.48,"close_mae":11.01},{"season":"2026-27","use":"replay","games":381,"model_mae":11.23,"close_mae":10.84}],"by_disagreement":[{"bucket":"0-1","n":122,"decided":122,"model_side_cover_rate":0.434},{"bucket":"1-2","n":88,"decided":88,"model_side_cover_rate":0.455},{"bucket":"2-3","n":68,"decided":68,"model_side_cover_rate":0.485},{"bucket":"3+","n":103,"decided":103,"model_side_cover_rate":0.447}],"rolling":[{"date":"2026-11-02","model_mae_100":11.95,"close_mae_100":11.21},{"date":"2026-11-02","model_mae_100":11.9,"close_mae_100":11.12},{"date":"2026-11-02","model_mae_100":11.89,"close_mae_100":11.13},{"date":"2026-11-02","model_mae_100":11.82,"close_mae_100":11.08},{"date":"2026-11-02","model_mae_100":11.6,"close_mae_100":10.94},{"date":"2026-11-02","model_mae_100":11.39,"close_mae_100":10.79},{"date":"2026-11-02","model_mae_100":11.37,"close_mae_100":10.7},{"date":"2026-11-02","model_mae_100":11.45,"close_mae_100":10.82},{"date":"2026-11-04","model_mae_100":11.51,"close_mae_100":10.85},{"date":"2026-11-04","model_mae_100":11.26,"close_mae_100":10.66},{"date":"2026-11-04","model_mae_100":11.15,"close_mae_100":10.53},{"date":"2026-11-04","model_mae_100":11.19,"close_mae_100":10.66},{"date":"2026-11-04","model_mae_100":11.26,"close_mae_100":10.76},{"date":"2026-11-04","model_mae_100":11.03,"close_mae_100":10.48},{"date":"2026-11-04","model_mae_100":10.93,"close_mae_100":10.3},{"date":"2026-11-04","model_mae_100":10.91,"close_mae_100":10.29},{"date":"2026-11-04","model_mae_100":10.98,"close_mae_100":10.42},{"date":"2026-11-04","model_mae_100":11.13,"close_mae_100":10.55},{"date":"2026-11-04","model_mae_100":11.22,"close_mae_100":10.57},{"date":"2026-11-04","model_mae_100":10.81,"close_mae_100":10.24},{"date":"2026-11-04","model_mae_100":10.63,"close_mae_100":10.01},{"date":"2026-11-04","model_mae_100":10.42,"close_mae_100":9.83},{"date":"2026-11-05","model_mae_100":10.51,"close_mae_100":9.94},{"date":"2026-11-05","model_mae_100":10.52,"close_mae_100":9.96},{"date":"2026-11-06","model_mae_100":10.42,"close_mae_100":9.89},{"date":"2026-11-06","model_mae_100":10.75,"close_mae_100":10.17},{"date":"2026-11-06","model_mae_100":10.94,"close_mae_100":10.36},{"date":"2026-11-06","model_mae_100":10.95,"close_mae_100":10.41},{"date":"2026-11-06","model_mae_100":11.25,"close_mae_100":10.66},{"date":"2026-11-06","model_mae_100":11.3,"close_mae_100":10.67},{"date":"2026-11-06","model_mae_100":11.26,"close_mae_100":10.62},{"date":"2026-11-06","model_mae_100":11.26,"close_mae_100":10.63},{"date":"2026-11-06","model_mae_100":11.19,"close_mae_100":10.6},{"date":"2026-11-07","model_mae_100":11.15,"close_mae_100":10.58},{"date":"2026-11-07","model_mae_100":11.12,"close_mae_100":10.6},{"date":"2026-11-07","model_mae_100":11.21,"close_mae_100":10.62},{"date":"2026-11-07","model_mae_100":11.41,"close_mae_100":10.88},{"date":"2026-11-07","model_mae_100":11.4,"close_mae_100":10.86},{"date":"2026-11-07","model_mae_100":11.25,"close_mae_100":10.74},{"date":"2026-11-07","model_mae_100":11.28,"close_mae_100":10.75},{"date":"2026-11-08","model_mae_100":11.09,"close_mae_100":10.59},{"date":"2026-11-08","model_mae_100":11.16,"close_mae_100":10.63},{"date":"2026-11-08","model_mae_100":11.06,"close_mae_100":10.54},{"date":"2026-11-08","model_mae_100":11.23,"close_mae_100":10.76},{"date":"2026-11-08","model_mae_100":11.3,"close_mae_100":10.78},{"date":"2026-11-08","model_mae_100":11.42,"close_mae_100":10.94},{"date":"2026-11-08","model_mae_100":11.19,"close_mae_100":10.79},{"date":"2026-11-09","model_mae_100":11.19,"close_mae_100":10.8},{"date":"2026-11-09","model_mae_100":11.29,"close_mae_100":10.89},{"date":"2026-11-09","model_mae_100":11.27,"close_mae_100":10.88},{"date":"2026-11-09","model_mae_100":11.39,"close_mae_100":10.97},{"date":"2026-11-09","model_mae_100":11.42,"close_mae_100":10.95},{"date":"2026-11-09","model_mae_100":11.19,"close_mae_100":10.74},{"date":"2026-11-09","model_mae_100":11.24,"close_mae_100":10.78},{"date":"2026-11-09","model_mae_100":11.51,"close_mae_100":11.09},{"date":"2026-11-10","model_mae_100":11.56,"close_mae_100":11.19},{"date":"2026-11-10","model_mae_100":11.66,"close_mae_100":11.31},{"date":"2026-11-10","model_mae_100":11.7,"close_mae_100":11.36},{"date":"2026-11-10","model_mae_100":11.7,"close_mae_100":11.38},{"date":"2026-11-10","model_mae_100":11.71,"close_mae_100":11.39},{"date":"2026-11-10","model_mae_100":11.91,"close_mae_100":11.58},{"date":"2026-11-11","model_mae_100":11.74,"close_mae_100":11.43},{"date":"2026-11-11","model_mae_100":11.86,"close_mae_100":11.54},{"date":"2026-11-11","model_mae_100":11.65,"close_mae_100":11.31},{"date":"2026-11-11","model_mae_100":11.64,"close_mae_100":11.33},{"date":"2026-11-11","model_mae_100":11.59,"close_mae_100":11.26},{"date":"2026-11-11","model_mae_100":11.56,"close_mae_100":11.22},{"date":"2026-11-11","model_mae_100":11.62,"close_mae_100":11.3},{"date":"2026-11-11","model_mae_100":11.54,"close_mae_100":11.23},{"date":"2026-11-11","model_mae_100":11.55,"close_mae_100":11.22},{"date":"2026-11-11","model_mae_100":11.56,"close_mae_100":11.24},{"date":"2026-11-12","model_mae_100":11.35,"close_mae_100":10.99},{"date":"2026-11-12","model_mae_100":11.24,"close_mae_100":10.88},{"date":"2026-11-12","model_mae_100":11.57,"close_mae_100":11.21},{"date":"2026-11-12","model_mae_100":11.51,"close_mae_100":11.15},{"date":"2026-11-13","model_mae_100":11.56,"close_mae_100":11.16},{"date":"2026-11-13","model_mae_100":11.44,"close_mae_100":11.05},{"date":"2026-11-13","model_mae_100":11.41,"close_mae_100":11.03},{"date":"2026-11-13","model_mae_100":11.44,"close_mae_100":11.07},{"date":"2026-11-13","model_mae_100":11.52,"close_mae_100":11.15},{"date":"2026-11-13","model_mae_100":11.45,"close_mae_100":11.04},{"date":"2026-11-13","model_mae_100":11.66,"close_mae_100":11.27},{"date":"2026-11-13","model_mae_100":11.52,"close_mae_100":11.14},{"date":"2026-11-13","model_mae_100":11.54,"close_mae_100":11.18},{"date":"2026-11-14","model_mae_100":11.28,"close_mae_100":10.95},{"date":"2026-11-14","model_mae_100":11.21,"close_mae_100":10.9},{"date":"2026-11-14","model_mae_100":11.28,"close_mae_100":10.98},{"date":"2026-11-14","model_mae_100":11.37,"close_mae_100":11.1},{"date":"2026-11-14","model_mae_100":11.47,"close_mae_100":11.19},{"date":"2026-11-15","model_mae_100":11.42,"close_mae_100":11.15},{"date":"2026-11-15","model_mae_100":11.33,"close_mae_100":11.08},{"date":"2026-11-15","model_mae_100":11.3,"close_mae_100":11.04},{"date":"2026-11-15","model_mae_100":11.36,"close_mae_100":11.08},{"date":"2026-11-15","model_mae_100":11.56,"close_mae_100":11.21},{"date":"2026-11-15","model_mae_100":11.28,"close_mae_100":10.94},{"date":"2026-11-15","model_mae_100":11.39,"close_mae_100":11.07},{"date":"2026-11-15","model_mae_100":11.38,"close_mae_100":11.07},{"date":"2026-11-15","model_mae_100":11.38,"close_mae_100":11.05},{"date":"2026-11-16","model_mae_100":11.48,"close_mae_100":11.15},{"date":"2026-11-16","model_mae_100":11.26,"close_mae_100":10.95},{"date":"2026-11-16","model_mae_100":11.22,"close_mae_100":11.01},{"date":"2026-11-16","model_mae_100":11.27,"close_mae_100":11.07},{"date":"2026-11-16","model_mae_100":11.36,"close_mae_100":11.15},{"date":"2026-11-16","model_mae_100":11.34,"close_mae_100":11.15},{"date":"2026-11-16","model_mae_100":11.53,"close_mae_100":11.27},{"date":"2026-11-16","model_mae_100":11.73,"close_mae_100":11.48},{"date":"2026-11-17","model_mae_100":11.72,"close_mae_100":11.54},{"date":"2026-11-17","model_mae_100":11.56,"close_mae_100":11.38},{"date":"2026-11-17","model_mae_100":11.63,"close_mae_100":11.51},{"date":"2026-11-17","model_mae_100":11.6,"close_mae_100":11.4},{"date":"2026-11-17","model_mae_100":11.86,"close_mae_100":11.65},{"date":"2026-11-18","model_mae_100":11.79,"close_mae_100":11.59},{"date":"2026-11-18","model_mae_100":11.68,"close_mae_100":11.48},{"date":"2026-11-18","model_mae_100":11.59,"close_mae_100":11.43},{"date":"2026-11-18","model_mae_100":11.63,"close_mae_100":11.51},{"date":"2026-11-18","model_mae_100":11.89,"close_mae_100":11.78},{"date":"2026-11-18","model_mae_100":11.86,"close_mae_100":11.69},{"date":"2026-11-18","model_mae_100":11.73,"close_mae_100":11.63},{"date":"2026-11-18","model_mae_100":11.74,"close_mae_100":11.64},{"date":"2026-11-18","model_mae_100":11.69,"close_mae_100":11.59},{"date":"2026-11-18","model_mae_100":11.86,"close_mae_100":11.75},{"date":"2026-11-18","model_mae_100":12.1,"close_mae_100":11.93},{"date":"2026-11-18","model_mae_100":12.13,"close_mae_100":11.95},{"date":"2026-11-19","model_mae_100":12.22,"close_mae_100":12.01},{"date":"2026-11-19","model_mae_100":12.19,"close_mae_100":12.0},{"date":"2026-11-19","model_mae_100":11.91,"close_mae_100":11.73},{"date":"2026-11-19","model_mae_100":11.7,"close_mae_100":11.5},{"date":"2026-11-20","model_mae_100":11.71,"close_mae_100":11.51},{"date":"2026-11-20","model_mae_100":11.43,"close_mae_100":11.29},{"date":"2026-11-20","model_mae_100":11.34,"close_mae_100":11.21},{"date":"2026-11-20","model_mae_100":11.43,"close_mae_100":11.28},{"date":"2026-11-20","model_mae_100":11.46,"close_mae_100":11.32},{"date":"2026-11-20","model_mae_100":11.51,"close_mae_100":11.35},{"date":"2026-11-20","model_mae_100":11.54,"close_mae_100":11.37},{"date":"2026-11-20","model_mae_100":11.57,"close_mae_100":11.44},{"date":"2026-11-20","model_mae_100":11.6,"close_mae_100":11.49},{"date":"2026-11-21","model_mae_100":11.42,"close_mae_100":11.31},{"date":"2026-11-21","model_mae_100":11.41,"close_mae_100":11.33},{"date":"2026-11-21","model_mae_100":11.36,"close_mae_100":11.29},{"date":"2026-11-21","model_mae_100":11.24,"close_mae_100":11.16},{"date":"2026-11-21","model_mae_100":11.25,"close_mae_100":11.16},{"date":"2026-11-21","model_mae_100":11.32,"close_mae_100":11.16},{"date":"2026-11-22","model_mae_100":11.43,"close_mae_100":11.26},{"date":"2026-11-22","model_mae_100":11.27,"close_mae_100":11.02},{"date":"2026-11-22","model_mae_100":11.43,"close_mae_100":11.2},{"date":"2026-11-22","model_mae_100":11.29,"close_mae_100":11.06},{"date":"2026-11-22","model_mae_100":11.28,"close_mae_100":11.01},{"date":"2026-11-22","model_mae_100":11.2,"close_mae_100":10.89},{"date":"2026-11-22","model_mae_100":11.08,"close_mae_100":10.78},{"date":"2026-11-23","model_mae_100":11.08,"close_mae_100":10.8},{"date":"2026-11-23","model_mae_100":11.06,"close_mae_100":10.81},{"date":"2026-11-23","model_mae_100":11.13,"close_mae_100":10.89},{"date":"2026-11-23","model_mae_100":11.24,"close_mae_100":10.99},{"date":"2026-11-23","model_mae_100":11.18,"close_mae_100":10.98},{"date":"2026-11-23","model_mae_100":10.98,"close_mae_100":10.8},{"date":"2026-11-23","model_mae_100":10.83,"close_mae_100":10.63},{"date":"2026-11-23","model_mae_100":10.64,"close_mae_100":10.44},{"date":"2026-11-23","model_mae_100":10.44,"close_mae_100":10.26},{"date":"2026-11-23","model_mae_100":10.47,"close_mae_100":10.31},{"date":"2026-11-24","model_mae_100":10.6,"close_mae_100":10.51},{"date":"2026-11-24","model_mae_100":10.41,"close_mae_100":10.34},{"date":"2026-11-24","model_mae_100":10.55,"close_mae_100":10.51},{"date":"2026-11-25","model_mae_100":10.49,"close_mae_100":10.47},{"date":"2026-11-25","model_mae_100":10.51,"close_mae_100":10.53},{"date":"2026-11-25","model_mae_100":10.55,"close_mae_100":10.57},{"date":"2026-11-25","model_mae_100":10.57,"close_mae_100":10.65},{"date":"2026-11-25","model_mae_100":10.63,"close_mae_100":10.72},{"date":"2026-11-25","model_mae_100":10.31,"close_mae_100":10.44},{"date":"2026-11-25","model_mae_100":10.25,"close_mae_100":10.37},{"date":"2026-11-25","model_mae_100":10.32,"close_mae_100":10.47},{"date":"2026-11-25","model_mae_100":10.29,"close_mae_100":10.48},{"date":"2026-11-27","model_mae_100":10.31,"close_mae_100":10.5},{"date":"2026-11-27","model_mae_100":10.26,"close_mae_100":10.49},{"date":"2026-11-27","model_mae_100":10.13,"close_mae_100":10.36},{"date":"2026-11-27","model_mae_100":10.29,"close_mae_100":10.49},{"date":"2026-11-27","model_mae_100":10.28,"close_mae_100":10.5},{"date":"2026-11-27","model_mae_100":10.34,"close_mae_100":10.56},{"date":"2026-11-27","model_mae_100":10.33,"close_mae_100":10.55},{"date":"2026-11-27","model_mae_100":10.22,"close_mae_100":10.44},{"date":"2026-11-27","model_mae_100":10.01,"close_mae_100":10.2},{"date":"2026-11-27","model_mae_100":9.95,"close_mae_100":10.14},{"date":"2026-11-27","model_mae_100":9.81,"close_mae_100":10.02},{"date":"2026-11-28","model_mae_100":10.0,"close_mae_100":10.18},{"date":"2026-11-28","model_mae_100":10.01,"close_mae_100":10.19},{"date":"2026-11-28","model_mae_100":10.04,"close_mae_100":10.17},{"date":"2026-11-28","model_mae_100":10.12,"close_mae_100":10.2},{"date":"2026-11-28","model_mae_100":10.17,"close_mae_100":10.2},{"date":"2026-11-29","model_mae_100":10.16,"close_mae_100":10.09},{"date":"2026-11-29","model_mae_100":10.04,"close_mae_100":9.99},{"date":"2026-11-29","model_mae_100":10.15,"close_mae_100":10.1},{"date":"2026-11-29","model_mae_100":10.16,"close_mae_100":10.12},{"date":"2026-11-29","model_mae_100":10.26,"close_mae_100":10.16},{"date":"2026-11-29","model_mae_100":10.47,"close_mae_100":10.39},{"date":"2026-11-29","model_mae_100":10.33,"close_mae_100":10.32},{"date":"2026-11-29","model_mae_100":10.44,"close_mae_100":10.41},{"date":"2026-11-29","model_mae_100":10.3,"close_mae_100":10.23},{"date":"2026-11-29","model_mae_100":10.35,"close_mae_100":10.3},{"date":"2026-11-30","model_mae_100":10.3,"close_mae_100":10.29},{"date":"2026-11-30","model_mae_100":10.22,"close_mae_100":10.19},{"date":"2026-11-30","model_mae_100":10.21,"close_mae_100":10.18},{"date":"2026-11-30","model_mae_100":10.17,"close_mae_100":10.06},{"date":"2026-11-30","model_mae_100":10.3,"close_mae_100":10.21},{"date":"2026-11-30","model_mae_100":10.29,"close_mae_100":10.17},{"date":"2026-11-30","model_mae_100":10.34,"close_mae_100":10.18},{"date":"2026-12-01","model_mae_100":10.31,"close_mae_100":10.12},{"date":"2026-12-01","model_mae_100":10.19,"close_mae_100":9.93},{"date":"2026-12-01","model_mae_100":10.16,"close_mae_100":9.88},{"date":"2026-12-01","model_mae_100":10.25,"close_mae_100":9.99},{"date":"2026-12-01","model_mae_100":10.07,"close_mae_100":9.78},{"date":"2026-12-01","model_mae_100":10.17,"close_mae_100":9.92},{"date":"2026-12-01","model_mae_100":9.95,"close_mae_100":9.75},{"date":"2026-12-01","model_mae_100":10.01,"close_mae_100":9.76},{"date":"2026-12-02","model_mae_100":9.97,"close_mae_100":9.73},{"date":"2026-12-02","model_mae_100":10.06,"close_mae_100":9.93},{"date":"2026-12-02","model_mae_100":10.06,"close_mae_100":9.89},{"date":"2026-12-02","model_mae_100":9.82,"close_mae_100":9.67},{"date":"2026-12-02","model_mae_100":9.9,"close_mae_100":9.74},{"date":"2026-12-02","model_mae_100":9.85,"close_mae_100":9.68},{"date":"2026-12-02","model_mae_100":9.95,"close_mae_100":9.77},{"date":"2026-12-02","model_mae_100":9.95,"close_mae_100":9.76},{"date":"2026-12-02","model_mae_100":9.78,"close_mae_100":9.61},{"date":"2026-12-02","model_mae_100":9.67,"close_mae_100":9.51},{"date":"2026-12-02","model_mae_100":9.57,"close_mae_100":9.43},{"date":"2026-12-03","model_mae_100":9.4,"close_mae_100":9.27},{"date":"2026-12-03","model_mae_100":9.49,"close_mae_100":9.34},{"date":"2026-12-03","model_mae_100":9.47,"close_mae_100":9.34},{"date":"2026-12-04","model_mae_100":9.49,"close_mae_100":9.41},{"date":"2026-12-04","model_mae_100":9.44,"close_mae_100":9.36},{"date":"2026-12-05","model_mae_100":9.56,"close_mae_100":9.4},{"date":"2026-12-05","model_mae_100":9.73,"close_mae_100":9.55},{"date":"2026-12-06","model_mae_100":9.67,"close_mae_100":9.47},{"date":"2026-12-06","model_mae_100":9.86,"close_mae_100":9.65},{"date":"2026-12-06","model_mae_100":9.94,"close_mae_100":9.74},{"date":"2026-12-06","model_mae_100":10.02,"close_mae_100":9.81},{"date":"2026-12-06","model_mae_100":9.99,"close_mae_100":9.75},{"date":"2026-12-06","model_mae_100":9.92,"close_mae_100":9.68},{"date":"2026-12-06","model_mae_100":9.84,"close_mae_100":9.61},{"date":"2026-12-07","model_mae_100":10.16,"close_mae_100":9.83},{"date":"2026-12-07","model_mae_100":10.15,"close_mae_100":9.78},{"date":"2026-12-07","model_mae_100":10.39,"close_mae_100":10.03},{"date":"2026-12-07","model_mae_100":10.37,"close_mae_100":10.02},{"date":"2026-12-08","model_mae_100":10.29,"close_mae_100":9.97},{"date":"2026-12-08","model_mae_100":10.32,"close_mae_100":9.93},{"date":"2026-12-10","model_mae_100":10.28,"close_mae_100":9.94},{"date":"2026-12-10","model_mae_100":10.16,"close_mae_100":9.83},{"date":"2026-12-10","model_mae_100":10.2,"close_mae_100":9.86},{"date":"2026-12-10","model_mae_100":10.2,"close_mae_100":9.92},{"date":"2026-12-10","model_mae_100":10.67,"close_mae_100":10.39},{"date":"2026-12-10","model_mae_100":10.68,"close_mae_100":10.33},{"date":"2026-12-10","model_mae_100":10.86,"close_mae_100":10.45},{"date":"2026-12-10","model_mae_100":10.96,"close_mae_100":10.56},{"date":"2026-12-10","model_mae_100":10.96,"close_mae_100":10.54},{"date":"2026-12-10","model_mae_100":10.96,"close_mae_100":10.52},{"date":"2026-12-10","model_mae_100":10.9,"close_mae_100":10.41},{"date":"2026-12-10","model_mae_100":10.86,"close_mae_100":10.4},{"date":"2026-12-10","model_mae_100":11.2,"close_mae_100":10.72},{"date":"2026-12-11","model_mae_100":11.32,"close_mae_100":10.83},{"date":"2026-12-12","model_mae_100":11.55,"close_mae_100":11.06},{"date":"2026-12-12","model_mae_100":11.57,"close_mae_100":11.03},{"date":"2026-12-12","model_mae_100":11.6,"close_mae_100":11.01},{"date":"2026-12-12","model_mae_100":11.67,"close_mae_100":11.1},{"date":"2026-12-12","model_mae_100":11.47,"close_mae_100":10.88},{"date":"2026-12-12","model_mae_100":11.49,"close_mae_100":10.9},{"date":"2026-12-12","model_mae_100":11.56,"close_mae_100":10.92},{"date":"2026-12-12","model_mae_100":11.49,"close_mae_100":10.86},{"date":"2026-12-13","model_mae_100":11.41,"close_mae_100":10.79},{"date":"2026-12-13","model_mae_100":11.34,"close_mae_100":10.71},{"date":"2026-12-13","model_mae_100":11.4,"close_mae_100":10.78},{"date":"2026-12-13","model_mae_100":11.55,"close_mae_100":10.93},{"date":"2026-12-13","model_mae_100":11.55,"close_mae_100":10.87},{"date":"2026-12-13","model_mae_100":11.59,"close_mae_100":10.85},{"date":"2026-12-14","model_mae_100":11.63,"close_mae_100":10.89},{"date":"2026-12-14","model_mae_100":11.72,"close_mae_100":10.94},{"date":"2026-12-14","model_mae_100":11.8,"close_mae_100":11.08},{"date":"2026-12-14","model_mae_100":11.82,"close_mae_100":11.17},{"date":"2026-12-14","model_mae_100":11.75,"close_mae_100":11.1},{"date":"2026-12-14","model_mae_100":11.74,"close_mae_100":11.1},{"date":"2026-12-14","model_mae_100":11.71,"close_mae_100":11.06},{"date":"2026-12-14","model_mae_100":11.76,"close_mae_100":11.1},{"date":"2026-12-14","model_mae_100":11.89,"close_mae_100":11.23},{"date":"2026-12-14","model_mae_100":11.87,"close_mae_100":11.22},{"date":"2026-12-14","model_mae_100":11.73,"close_mae_100":11.09}],"errors":[{"bin":-52.0,"model_n":1,"close_n":0},{"bin":-50.0,"model_n":0,"close_n":0},{"bin":-48.0,"model_n":0,"close_n":0},{"bin":-46.0,"model_n":0,"close_n":1},{"bin":-44.0,"model_n":0,"close_n":0},{"bin":-42.0,"model_n":0,"close_n":0},{"bin":-40.0,"model_n":1,"close_n":0},{"bin":-38.0,"model_n":0,"close_n":1},{"bin":-36.0,"model_n":0,"close_n":0},{"bin":-34.0,"model_n":3,"close_n":0},{"bin":-32.0,"model_n":3,"close_n":2},{"bin":-30.0,"model_n":3,"close_n":4},{"bin":-28.0,"model_n":3,"close_n":7},{"bin":-26.0,"model_n":3,"close_n":0},{"bin":-24.0,"model_n":4,"close_n":5},{"bin":-22.0,"model_n":6,"close_n":9},{"bin":-20.0,"model_n":9,"close_n":5},{"bin":-18.0,"model_n":8,"close_n":7},{"bin":-16.0,"model_n":9,"close_n":9},{"bin":-14.0,"model_n":18,"close_n":15},{"bin":-12.0,"model_n":19,"close_n":15},{"bin":-10.0,"model_n":25,"close_n":30},{"bin":-8.0,"model_n":26,"close_n":23},{"bin":-6.0,"model_n":22,"close_n":19},{"bin":-4.0,"model_n":18,"close_n":19},{"bin":-2.0,"model_n":23,"close_n":30},{"bin":0.0,"model_n":25,"close_n":24},{"bin":2.0,"model_n":21,"close_n":23},{"bin":4.0,"model_n":20,"close_n":21},{"bin":6.0,"model_n":15,"close_n":14},{"bin":8.0,"model_n":11,"close_n":17},{"bin":10.0,"model_n":15,"close_n":12},{"bin":12.0,"model_n":11,"close_n":6},{"bin":14.0,"model_n":7,"close_n":12},{"bin":16.0,"model_n":8,"close_n":7},{"bin":18.0,"model_n":12,"close_n":12},{"bin":20.0,"model_n":6,"close_n":4},{"bin":22.0,"model_n":3,"close_n":5},{"bin":24.0,"model_n":6,"close_n":10},{"bin":26.0,"model_n":5,"close_n":4},{"bin":28.0,"model_n":4,"close_n":2},{"bin":30.0,"model_n":0,"close_n":0},{"bin":32.0,"model_n":3,"close_n":3},{"bin":34.0,"model_n":2,"close_n":1},{"bin":36.0,"model_n":1,"close_n":1},{"bin":38.0,"model_n":0,"close_n":0},{"bin":40.0,"model_n":1,"close_n":1},{"bin":42.0,"model_n":0,"close_n":0},{"bin":44.0,"model_n":0,"close_n":0},{"bin":46.0,"model_n":0,"close_n":1},{"bin":48.0,"model_n":1,"close_n":0}],"units":[{"date":"2026-10-20","games":3,"units":-1.07},{"date":"2026-10-21","games":14,"units":-4.48},{"date":"2026-10-22","games":16,"units":-6.48},{"date":"2026-10-23","games":28,"units":-7.04},{"date":"2026-10-24","games":36,"units":-5.51},{"date":"2026-10-25","games":43,"units":-6.79},{"date":"2026-10-26","games":52,"units":-6.22},{"date":"2026-10-27","games":56,"units":-10.22},{"date":"2026-10-28","games":68,"units":-14.54},{"date":"2026-10-29","games":71,"units":-13.68},{"date":"2026-10-30","games":81,"units":-14.16},{"date":"2026-10-31","games":88,"units":-17.34},{"date":"2026-11-01","games":92,"units":-19.49},{"date":"2026-11-02","games":107,"units":-24.96},{"date":"2026-11-04","games":121,"units":-25.78},{"date":"2026-11-05","games":123,"units":-25.91},{"date":"2026-11-06","games":132,"units":-27.26},{"date":"2026-11-07","games":139,"units":-28.49},{"date":"2026-11-08","games":146,"units":-24.0},{"date":"2026-11-09","games":154,"units":-24.37},{"date":"2026-11-10","games":160,"units":-24.75},{"date":"2026-11-11","games":170,"units":-28.94},{"date":"2026-11-12","games":174,"units":-29.17},{"date":"2026-11-13","games":183,"units":-32.47},{"date":"2026-11-14","games":188,"units":-29.83},{"date":"2026-11-15","games":197,"units":-33.14},{"date":"2026-11-16","games":205,"units":-33.44},{"date":"2026-11-17","games":210,"units":-34.52},{"date":"2026-11-18","games":222,"units":-35.21},{"date":"2026-11-19","games":226,"units":-35.39},{"date":"2026-11-20","games":235,"units":-38.63},{"date":"2026-11-21","games":241,"units":-38.96},{"date":"2026-11-22","games":248,"units":-38.29},{"date":"2026-11-23","games":258,"units":-32.92},{"date":"2026-11-24","games":261,"units":-30.25},{"date":"2026-11-25","games":270,"units":-26.06},{"date":"2026-11-27","games":281,"units":-31.45},{"date":"2026-11-28","games":286,"units":-30.78},{"date":"2026-11-29","games":296,"units":-35.1},{"date":"2026-11-30","games":303,"units":-36.39},{"date":"2026-12-01","games":311,"units":-40.61},{"date":"2026-12-02","games":322,"units":-38.38},{"date":"2026-12-03","games":325,"units":-41.38},{"date":"2026-12-04","games":327,"units":-41.51},{"date":"2026-12-05","games":329,"units":-43.51},{"date":"2026-12-06","games":336,"units":-48.61},{"date":"2026-12-07","games":340,"units":-50.75},{"date":"2026-12-08","games":342,"units":-52.75},{"date":"2026-12-10","games":355,"units":-56.15},{"date":"2026-12-11","games":356,"units":-55.2},{"date":"2026-12-12","games":364,"units":-55.53},{"date":"2026-12-13","games":370,"units":-55.9},{"date":"2026-12-14","games":381,"units":-53.5}]},"paper_forecasts":[{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910098","game":"BOS @ BKN","market":"spread","side":"BOS","line":-7.5,"price":-105.0,"book":"draftkings","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910100","game":"DET @ IND","market":"total","side":"Over","line":218.5,"price":-105.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910102","game":"LAC @ SAS","market":"spread","side":"SAS","line":-7.5,"price":-101.0,"book":"lowvig","close_line":null,"clv_pts":null,"result":"L","type":"lean"},{"logged_utc":"2026-12-13T18:41Z","game_date":"2026-12-13","game_id":"401910103","game":"NOP @ SAC","market":"spread","side":"SAC","line":4.5,"price":-101.0,"book":"lowvig","close_line":5.25,"clv_pts":-0.75,"result":"L","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910106","game":"PHI @ ORL","market":"spread","side":"ORL","line":1.5,"price":-102.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910106","game":"PHI @ ORL","market":"total","side":"Over","line":210.5,"price":-107.0,"book":"lowvig","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910107","game":"WAS @ BOS","market":"spread","side":"BOS","line":-9.5,"price":100.0,"book":"bovada","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910107","game":"WAS @ BOS","market":"total","side":"Over","line":213.5,"price":-110.0,"book":"betmgm","close_line":null,"clv_pts":null,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910110","game":"GSW @ MEM","market":"spread","side":"MEM","line":1.0,"price":-106.0,"book":"lowvig","close_line":-1.0,"clv_pts":2.0,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910111","game":"NYK @ HOU","market":"total","side":"Over","line":212.5,"price":-107.0,"book":"lowvig","close_line":215.5,"clv_pts":3.0,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910112","game":"ATL @ PHX","market":"spread","side":"ATL","line":1.5,"price":-101.0,"book":"lowvig","close_line":1.5,"clv_pts":0.0,"result":"L","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910113","game":"MIN @ UTA","market":"spread","side":"MIN","line":-5.0,"price":-101.0,"book":"lowvig","close_line":-6.0,"clv_pts":1.0,"result":"L","type":"lean"},{"logged_utc":"2026-12-14T16:02Z","game_date":"2026-12-14","game_id":"401910114","game":"NOP @ LAL","market":"spread","side":"LAL","line":-7.5,"price":100.0,"book":"bovada","close_line":-7.5,"clv_pts":0.0,"result":"W","type":"lean"},{"logged_utc":"2026-12-14T22:28Z","game_date":"2026-12-14","game_id":"401910113","game":"MIN @ UTA","market":"total","side":"Under","line":228.5,"price":-105.0,"book":"fanduel","close_line":229.0,"clv_pts":-0.5,"result":"L","type":"lean"},{"logged_utc":"2026-12-15T00:58Z","game_date":"2026-12-14","game_id":"401910111","game":"NYK @ HOU","market":"spread","side":"HOU","line":-1.5,"price":-105.0,"book":"betmgm","close_line":-1.5,"clv_pts":0.0,"result":"L","type":"lean"},{"logged_utc":"2026-12-15T15:51Z","game_date":"2026-12-15","game_id":"401910115","game":"SAS @ CLE","market":"spread","side":"SAS","line":-4.5,"price":-110.0,"book":"betmgm","close_line":-3.5,"clv_pts":-1.0,"result":null,"type":"lean"},{"logged_utc":"2026-12-15T23:15Z","game_date":"2026-12-15","game_id":"401910115","game":"SAS @ CLE","market":"total","side":"Over","line":223.5,"price":-105.0,"book":"betmgm","close_line":223.0,"clv_pts":-0.5,"result":null,"type":"lean"},{"logged_utc":"2026-12-15T23:15Z","game_date":"2026-12-15","game_id":"401910116","game":"DEN @ POR","market":"spread","side":"POR","line":1.5,"price":-104.0,"book":"fanduel","close_line":2.0,"clv_pts":-0.5,"result":null,"type":"lean"},{"logged_utc":"2026-12-15T23:15Z","game_date":"2026-12-15","game_id":"401910116","game":"DEN @ POR","market":"total","side":"Under","line":234.5,"price":-102.0,"book":"lowvig","close_line":234.5,"clv_pts":0.0,"result":null,"type":"lean"}],"paper_summary":{"since":"2026-12-13","logged":19,"graded":15,"target":300,"wins":9,"losses":6,"pushes":0,"with_close":12,"avg_clv_pts":0.23,"simulated_units":2.61},"roadmap":[{"status":"Next","text":"Player-impact injury layer (EPM / DARKO minutes)"},{"status":"Next","text":"Home-side bias check (the model's home-team leans cover less often than its road leans)"},{"status":"Later","text":"Exact possessions from play-by-play"},{"status":"Done","text":"Daily automated run with workbook validation"}]}</script>
 <script>
 (function(){
-var tip=document.getElementById('tip');
-function show(title,rows,x,y){tip.textContent='';var t=document.createElement('div');t.className='t';t.textContent=title;tip.appendChild(t);
-rows.forEach(function(r){var d=document.createElement('div');d.className='r';if(r[2]){var k=document.createElement('i');k.className='k';
-k.style.background='var(--'+r[2]+')';d.appendChild(k);}var b=document.createElement('b');b.textContent=r[0];d.appendChild(b);
-var s=document.createElement('span');s.textContent=r[1];d.appendChild(s);tip.appendChild(d);});
-tip.style.display='block';var w=tip.offsetWidth,h=tip.offsetHeight;
-tip.style.left=Math.min(window.innerWidth-w-8,Math.max(8,x+14))+'px';tip.style.top=Math.max(8,y-h-10)+'px';}
-function hide(){tip.style.display='none';}
-document.querySelectorAll('script[data-for]').forEach(function(s){
-var svg=document.getElementById(s.dataset.for),d=JSON.parse(s.textContent),hit=svg.querySelector('.hit'),
-ch=svg.querySelector('.crosshair'),ns='http://www.w3.org/2000/svg',dots=d.series.map(function(se){
-var c=document.createElementNS(ns,'circle');c.setAttribute('r','4.5');c.setAttribute('class','cdot');
-c.style.fill='var(--'+se.cls+')';c.setAttribute('visibility','hidden');svg.appendChild(c);return c;});
-function move(ev){var p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;var q=p.matrixTransform(svg.getScreenCTM().inverse());
-var i=0,best=1e9;d.xs.forEach(function(x,j){var dd=Math.abs(x-q.x);if(dd<best){best=dd;i=j;}});
-ch.setAttribute('x1',d.xs[i]);ch.setAttribute('x2',d.xs[i]);ch.setAttribute('visibility','visible');
-dots.forEach(function(c,k){c.setAttribute('cx',d.xs[i]);c.setAttribute('cy',d.series[k].ys[i]);c.setAttribute('visibility','visible');});
-show(d.dates[i],d.series.map(function(se){return [se.values[i],se.name,se.cls];}).concat(d.extra?d.extra[i]:[]),ev.clientX,ev.clientY);}
-function out(){ch.setAttribute('visibility','hidden');dots.forEach(function(c){c.setAttribute('visibility','hidden');});hide();}
-hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);hit.addEventListener('pointerleave',out);});
-document.querySelectorAll('[data-tip]').forEach(function(g){
-function on(ev){var r=g.getBoundingClientRect();show(g.dataset.title,JSON.parse(g.dataset.tip),ev.clientX||r.left+r.width/2,ev.clientY||r.top);}
-g.addEventListener('pointermove',on);g.addEventListener('focus',on);g.addEventListener('pointerleave',hide);g.addEventListener('blur',hide);});
+"use strict";
+var D = JSON.parse(document.getElementById('payload').textContent);
+var M = D.meta, TR = D.track_record || {}, S = TR.summary;
+var BE = M.break_even || 0.5238;
+
+/* ---------- helpers: every value is set with textContent; nothing from data is parsed as HTML */
+function el(tag, attrs, kids){
+  var e = document.createElement(tag);
+  if (attrs) for (var k in attrs){ if (attrs[k] == null) continue;
+    if (k === 'text') e.textContent = attrs[k]; else if (k === 'cls') e.className = attrs[k];
+    else if (k === 'style') e.setAttribute('style', attrs[k]); else e.setAttribute(k, attrs[k]); }
+  (kids || []).forEach(function(c){ if (c == null) return; e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+var NS = 'http://www.w3.org/2000/svg';
+function sv(tag, attrs, text){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+function isNum(v){ return typeof v === 'number' && isFinite(v); }
+var DASH = '—', MINUS = '−';
+function sign(s){ return s.replace(/^-/, MINUS); }
+function f1(v){ return isNum(v) ? sign(v.toFixed(1)) : DASH; }
+function s1(v){ return isNum(v) ? (v > 0 ? '+' : '') + sign(v.toFixed(1)) : DASH; }
+function s2(v){ return isNum(v) ? (v > 0 ? '+' : '') + sign(v.toFixed(2)) : DASH; }
+function f2(v){ return isNum(v) ? sign(v.toFixed(2)) : DASH; }
+function pct(v){ return isNum(v) ? Math.round(v * 100) + '%' : DASH; }
+function pct1(v){ return isNum(v) ? (v * 100).toFixed(1) + '%' : DASH; }
+function line(v){ if (!isNum(v)) return DASH; return Math.abs(v) < 0.05 ? 'PK' : s1(v); }
+function lineExact(v){ if (!isNum(v)) return DASH; if (Math.abs(v) < 0.05) return 'PK'; return (Math.abs(v * 2) % 1) ? s2(v) : s1(v); }
+function price(v){ return isNum(v) ? (v > 0 ? '+' : '') + sign(String(Math.round(v))) : DASH; }
+var ET = 'America/New_York';
+function tipTime(iso){ return iso ? new Date(iso).toLocaleTimeString('en-US', {timeZone: ET, hour: 'numeric', minute: '2-digit'}) + ' ET' : DASH; }
+function dayTitle(d){ return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', {timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric'}) : DASH; }
+function shortDate(d){ return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {timeZone: 'UTC', day: 'numeric', month: 'short'}) : DASH; }
+function longDate(d){ return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', {timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric'}) : DASH; }
+var SNAP = {morning: 'Morning line', pretip: 'Pre-tip line', close: 'Closing line'};
+var RUN = {morning: 'Morning run', pretip: 'Pre-tip run', close: 'Close run'};
+function tagFor(g){
+  if (g.status === 'final') return {text: 'Final', cls: 'tag final'};
+  var t = SNAP[g.market.snapshot] || 'No line yet';
+  return {text: g.status === 'live' ? t + ' · started' : t, cls: 'tag'};
+}
+var TIPS = {
+  gap: 'How far the model is from the market, and which way.',
+  cover: 'Chance the model’s side wins the bet, after blending the model toward the market. At −110 it needs 52.4% to break even.',
+  lean: 'The gap clears the minimum (2 pts spread, 3 pts total) but the expected return is negative, so it is tracked to measure the model, not bet.',
+  bet: 'The gap clears the minimum and the expected return at the consensus price is positive.'
+};
+
+/* ---------- header, stale state */
+(function header(){
+  var p = document.getElementById('pills');
+  var runAt = M.run_utc ? new Date(M.run_utc).toLocaleTimeString('en-US', {timeZone: ET, hour: 'numeric', minute: '2-digit'}) + ' ET' : DASH;
+  p.appendChild(el('span', {cls: 'pill'}, [el('span', {cls: 'dot', 'aria-hidden': 'true'}), 'Updated ' + runAt + ' · ' + (RUN[M.run_type] || 'no run yet')]));
+  var wb = M.workbook_check === 'pass' ? ['Workbook check passed', ''] : M.workbook_check === 'fail' ? ['Workbook check failed', ' bad'] : ['Workbook check unknown', ' warn'];
+  p.appendChild(el('span', {cls: 'pill' + wb[1]}, [wb[1] ? el('span', {cls: 'dot', 'aria-hidden': 'true'}) : null, wb[0]]));
+  p.appendChild(el('span', {cls: 'pill', text: 'Model ' + M.model_version}));
+  var ref = M.run_utc || M.built_utc;
+  if (ref && (Date.now() - new Date(ref).getTime()) / 36e5 > M.stale_after_hours){
+    document.getElementById('stale').hidden = false;
+    document.getElementById('stale-text').textContent = 'Stale data — last updated ' +
+      new Date(ref).toLocaleString('en-US', {timeZone: ET, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' ET.';
+  }
+  document.getElementById('built').textContent = 'Built ' + new Date(M.built_utc).toLocaleString('en-GB', {timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}) + ' UTC · numbers are not edited by hand';
 })();
-</script></body></html>
+
+/* ---------- tonight */
+function gapWords(g){
+  var out = {spread: null, total: null};
+  if (isNum(g.model.home_spread) && isNum(g.market.home_spread)){
+    var d = g.model.home_spread - g.market.home_spread;          // model line above market: home weaker
+    out.spread = Math.abs(d) < 0.05 ? 'no gap' : Math.abs(d).toFixed(1) + ' pts toward ' + (d > 0 ? g.away.code : g.home.code);
+  }
+  if (isNum(g.model.total) && isNum(g.market.total)){
+    var t = g.model.total - g.market.total;
+    out.total = Math.abs(t) < 0.05 ? 'no gap' : Math.abs(t).toFixed(1) + ' pts ' + (t > 0 ? 'higher' : 'lower');
+  }
+  return out;
+}
+function strip(model, market, signed){
+  var s = sv('svg', {viewBox: '0 0 300 48', role: 'img', 'aria-label': 'Market ' + (signed ? line(market) : f1(market)) + ', model ' + (signed ? line(model) : f1(model))});
+  var lo = Math.min(model, market) - 3, hi = Math.max(model, market) + 3, X = function(v){ return 10 + (v - lo) / (hi - lo) * 280; };
+  var xm = X(model), xk = X(market), dir = xm > xk ? -1 : 1;
+  s.appendChild(sv('line', {x1: 10, x2: 290, y1: 24, y2: 24, stroke: 'var(--grid)', 'stroke-width': 3, 'stroke-linecap': 'round'}));
+  s.appendChild(sv('line', {x1: xk, x2: xm + dir * 7, y1: 24, y2: 24, stroke: 'var(--model)', 'stroke-width': 2.5, opacity: '.4'}));
+  s.appendChild(sv('line', {x1: xk, x2: xk, y1: 14, y2: 34, stroke: 'var(--market)', 'stroke-width': 3, 'stroke-linecap': 'round'}));
+  s.appendChild(sv('circle', {cx: xm, cy: 24, r: 7, fill: 'var(--model)', stroke: 'var(--card)', 'stroke-width': 2}));
+  s.appendChild(sv('text', {x: xk, y: 9, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--market-text)', 'font-weight': 600}, 'Market ' + (signed ? line(market) : f1(market))));
+  s.appendChild(sv('text', {x: xm, y: 47, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--model)', 'font-weight': 600}, 'Model ' + (signed ? line(model) : f1(model))));
+  return s;
+}
+function stripRow(name, sub, model, market, words, signed){
+  var right = el('div', {cls: 'v'}, [el('b', {text: words || DASH}), 'model vs market']);
+  var graphic = (isNum(model) && isNum(market)) ? strip(model, market, signed) :
+    el('div', {cls: 'sub', text: isNum(model) ? 'Model ' + (signed ? line(model) : f1(model)) + ' · no market line yet' : DASH});
+  return el('div', {cls: 'strip'}, [el('div', {cls: 'k'}, [name, sub ? el('small', {text: sub}) : null]), graphic, right]);
+}
+function leanRow(l){
+  var label = l.type === 'bet' ? el('span', {cls: 'badge', title: TIPS.bet, text: 'Bet'}) : el('span', {cls: 'tip', title: TIPS.lean, text: 'Tracked lean'});
+  var sideTxt = l.market === 'spread' ? l.side + ' ' + line(l.line) : l.side + ' ' + f1(l.line);
+  var mini = el('span', {cls: 'mini', 'aria-hidden': 'true'}, [el('i', {style: 'width:' + (isNum(l.cover_prob) ? Math.round(l.cover_prob * 100) : 0) + '%'}), el('em', {style: 'left:' + (BE * 100).toFixed(1) + '%'})]);
+  return el('div', {cls: 'lean'}, [label, el('b', {text: sideTxt}), '·', el('span', {cls: 'tip', title: TIPS.cover, text: 'cover chance'}), el('b', {text: pct(l.cover_prob)}), mini, 'needs ' + pct1(BE)]);
+}
+function detailsBox(g){
+  var box = el('div', {cls: 'details', hidden: ''});
+  if (!g.leans.length) box.appendChild(el('p', {text: 'No tracked lean: the gaps are under the ' + M.min_gap_pts.spread + '-pt (spread) and ' + M.min_gap_pts.total + '-pt (total) minimums.'}));
+  g.leans.forEach(function(l){
+    var what = l.market === 'spread' ? l.side + ' ' + line(l.line) : l.side + ' ' + f1(l.line);
+    box.appendChild(el('p', {}, [el('b', {text: what + ': '}), 'expected return ' + (isNum(l.expected_return) ? (l.expected_return > 0 ? '+' : '') + sign((l.expected_return * 100).toFixed(1)) + '%' : DASH) + ' per unit at the consensus price.']));
+    if (l.logged){
+      var lw = l.market === 'spread' ? l.logged.side + ' ' + lineExact(l.logged.line) : l.logged.side + ' ' + f1(l.logged.line);
+      box.appendChild(el('p', {text: 'Logged as a paper forecast: ' + lw + ' at ' + price(l.logged.price) + ' (' + l.logged.book + ', ' + (RUN[l.logged.run] || l.logged.run).toLowerCase() + ').'}));
+    }
+  });
+  box.appendChild(el('p', {text: 'Projection components (ratings, home court, rest, availability) are not exported yet.'}));
+  return box;
+}
+function card(g){
+  var gw = gapWords(g), tag = tagFor(g);
+  var p = g.model.home_win_prob, aw = isNum(p) ? Math.round((1 - p) * 100) : null, hw = isNum(p) ? 100 - aw : null;
+  var ah = g.model.proj_away, hh = g.model.proj_home;
+  var a = el('article', {cls: 'card', 'aria-label': g.away.name + ' at ' + g.home.name});
+  a.appendChild(el('div', {cls: 'ghead'}, [
+    el('div', {cls: 'teams'}, [el('span', {cls: 'chip', style: 'background:' + g.away.color, 'aria-hidden': 'true'}), g.away.name, el('span', {cls: 'at', text: 'at'}),
+      el('span', {cls: 'chip', style: 'background:' + g.home.color, 'aria-hidden': 'true'}), g.home.name]),
+    el('div', {cls: 'meta'}, [tipTime(g.tip_utc), el('span', {cls: tag.cls, text: tag.text})])]));
+  a.appendChild(el('div', {cls: 'score'}, [
+    el('div', {}, [el('div', {cls: 't', text: g.away.code + ' · projected'}), el('div', {cls: 'n', text: f1(ah)})]),
+    el('div', {cls: 'mid'}, ['Projected', el('br'), 'score']),
+    el('div', {cls: 'r'}, [el('div', {cls: 't', text: g.home.code + ' · projected'}), el('div', {cls: 'n', text: f1(hh)})])]));
+  if (g.result) a.appendChild(el('div', {cls: 'result', text: 'Final: ' + g.away.code + ' ' + g.result.away_pts + ', ' + g.home.code + ' ' + g.result.home_pts}));
+  a.appendChild(el('div', {cls: 'wp'}, [
+    el('div', {cls: 'lab'}, [el('span', {text: g.away.code + ' ' + (aw == null ? DASH : aw + '%')}), el('span', {cls: 'sect', text: 'Win probability'}), el('span', {text: g.home.code + ' ' + (hw == null ? DASH : hw + '%')})]),
+    el('div', {cls: 'bar', role: 'img', 'aria-label': 'Win probability: ' + g.away.name + ' ' + (aw == null ? 'unknown' : aw + '%') + ', ' + g.home.name + ' ' + (hw == null ? 'unknown' : hw + '%')},
+      aw == null ? [] : [el('i', {style: 'width:' + aw + '%;background:' + g.away.color}), el('i', {style: 'width:' + hw + '%;background:' + g.home.color})])]));
+  a.appendChild(stripRow('Spread', g.home.code + ' line', g.model.home_spread, g.market.home_spread, gw.spread, true));
+  a.appendChild(stripRow('Total', null, g.model.total, g.market.total, gw.total, false));
+  var foot = el('div', {cls: 'gfoot'});
+  var leans = el('div', {});
+  if (g.leans.length) g.leans.forEach(function(l){ leans.appendChild(leanRow(l)); });
+  else leans.appendChild(el('span', {text: 'No tracked lean tonight'}));
+  var box = detailsBox(g);
+  var btn = el('button', {type: 'button', cls: 'linkbtn', 'aria-expanded': 'false', text: 'Details →'});
+  btn.addEventListener('click', function(){ box.hidden = !box.hidden; btn.setAttribute('aria-expanded', String(!box.hidden)); btn.textContent = box.hidden ? 'Details →' : 'Hide details'; });
+  foot.appendChild(el('div', {cls: 'row'}, [leans, btn]));
+  foot.appendChild(box);
+  a.appendChild(foot);
+  return a;
+}
+function slateTable(games){
+  var head = ['Tip (ET)', 'Game', 'Model line', 'Market', 'Gap', 'Model total', 'Market', 'Gap', 'Win prob.', 'Lean'];
+  var t = el('table', {cls: 'data'});
+  t.appendChild(el('thead', {}, [el('tr', {}, head.map(function(h, i){ return el('th', {cls: i < 2 ? 'l' : null, scope: 'col', text: h}); }))]));
+  var tb = el('tbody');
+  games.forEach(function(g){
+    var gw = gapWords(g);
+    var lean = g.leans.map(function(l){ return (l.type === 'bet' ? 'Bet ' : '') + (l.market === 'spread' ? l.side + ' ' + line(l.line) : l.side + ' ' + f1(l.line)); }).join(', ') || DASH;
+    var p = g.model.home_win_prob;
+    tb.appendChild(el('tr', {}, [tipTime(g.tip_utc), g.away.code + ' @ ' + g.home.code,
+      g.home.code + ' ' + line(g.model.home_spread), g.home.code + ' ' + line(g.market.home_spread), gw.spread || DASH,
+      f1(g.model.total), f1(g.market.total), gw.total || DASH,
+      isNum(p) ? g.home.code + ' ' + pct(p) : DASH, lean].map(function(v, i){ return el('td', {cls: i < 2 ? 'l' : null, text: v}); })));
+  });
+  t.appendChild(tb);
+  return el('div', {cls: 'tablewrap'}, [t]);
+}
+(function tonight(){
+  var games = D.games || [];
+  document.getElementById('t-date').textContent = dayTitle(M.game_date);
+  document.getElementById('t-sub').textContent = games.length ? games.length + ' game' + (games.length === 1 ? '' : 's') + ' · model forecasts compared with the betting market' : 'model forecasts compared with the betting market';
+  if (S && isNum(S.gap)){
+    var r = document.getElementById('research'); r.hidden = false;
+    r.appendChild(el('span', {}, [el('b', {text: 'Research project. '}), 'This season the model misses final margins by ' + Math.abs(S.gap).toFixed(2) + ' pts ' + (S.gap > 0 ? 'more' : 'less') + ' than the closing line. Leans are tracked to measure that, not recommended.']));
+    r.appendChild(el('a', {href: '#how', text: 'How it works →'}));
+  }
+  var cards = document.getElementById('cards'), tbl = document.getElementById('slate-table');
+  if (!games.length){
+    cards.appendChild(el('div', {cls: 'card empty', style: 'grid-column:1/-1'}, ['No games today.' + (M.next_game_date ? ' Next games: ' + dayTitle(M.next_game_date) + '.' : '')]));
+    document.querySelector('.seg').hidden = true;
+  } else {
+    games.forEach(function(g){ cards.appendChild(card(g)); });
+    tbl.appendChild(slateTable(games));
+  }
+  var bc = document.getElementById('v-cards'), bt = document.getElementById('v-table');
+  function view(t){ cards.hidden = t; tbl.hidden = !t; bc.setAttribute('aria-pressed', String(!t)); bt.setAttribute('aria-pressed', String(t)); }
+  bc.addEventListener('click', function(){ view(false); }); bt.addEventListener('click', function(){ view(true); });
+
+  /* scorecard */
+  var sc = document.getElementById('scorecard');
+  sc.appendChild(el('h3', {text: 'Scorecard: model vs the closing line'}));
+  if (!S){ sc.appendChild(el('p', {cls: 'cap', text: 'No replay yet.'})); }
+  else {
+    sc.appendChild(el('p', {cls: 'cap', text: 'Average miss on the final margin · ' + TR.season + ' replay, ' + S.games + ' games'}));
+    sc.appendChild(el('div', {cls: 'big'}, [
+      el('div', {}, [el('b', {cls: 'c-model', text: f2(S.model_mae)}), 'Model, pts']),
+      el('div', {}, [el('b', {cls: 'c-market', text: f2(S.close_mae)}), 'Closing line, pts']),
+      el('div', {}, [el('b', {cls: S.gap > 0 ? 'c-bad' : 'c-good', text: s2(S.gap)}), S.gap > 0 ? 'Gap (model worse)' : 'Gap (model better)'])]));
+    var seasons = TR.seasons || [];
+    if (seasons.length){
+      sc.appendChild(el('div', {cls: 'sect', style: 'margin-bottom:8px', text: 'Gap by season · shorter is better'}));
+      var gaps = seasons.map(function(s){ return s.model_mae - s.close_mae; });
+      var mx = Math.max.apply(null, gaps.map(Math.abs).concat([0.1])) * 1.15;
+      var bars = el('div', {cls: 'bars', role: 'list'});
+      seasons.forEach(function(s, i){
+        var g = gaps[i], cur = s.season === TR.season;
+        bars.appendChild(el('span', {cls: cur ? 'cur' : null, text: s.season}));
+        bars.appendChild(el('span', {cls: 't', role: 'img', 'aria-label': s.season + ' (' + s.use + '): model ' + (g > 0 ? 'worse' : 'better') + ' by ' + Math.abs(g).toFixed(2) + ' pts'},
+          [el('i', {style: 'width:' + (Math.abs(g) / mx * 100).toFixed(1) + '%;background:' + (g > 0 ? 'var(--bad)' : 'var(--good)')})]));
+        bars.appendChild(el('span', {cls: cur ? 'cur' : null, text: s2(g)}));
+      });
+      sc.appendChild(bars);
+      var lo = Math.min.apply(null, gaps), hi = Math.max.apply(null, gaps);
+      sc.appendChild(el('div', {cls: 'foot2', text: lo > 0 ? 'The model has trailed the closing line in every season tested, by between ' + lo.toFixed(2) + ' and ' + hi.toFixed(2) + ' pts.'
+        : hi < 0 ? 'The model has beaten the closing line in every season tested, by between ' + Math.abs(hi).toFixed(2) + ' and ' + Math.abs(lo).toFixed(2) + ' pts.'
+        : 'The gap has ranged from ' + s2(lo) + ' to ' + s2(hi) + ' pts across the seasons tested.'}));
+    }
+  }
+
+  /* paper forecasts */
+  var P = D.paper_summary, pc = document.getElementById('paper');
+  pc.appendChild(el('h3', {text: 'Paper forecasts since ' + shortDate(P.since)}));
+  pc.appendChild(el('p', {cls: 'cap', text: 'Logged at the price available, graded against the close'}));
+  pc.appendChild(el('div', {cls: 'sect', text: 'Sample needed to judge'}));
+  pc.appendChild(el('div', {cls: 'meter', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(P.target), 'aria-valuenow': String(P.graded), 'aria-label': 'Paper forecasts graded'},
+    [el('i', {style: 'width:' + Math.min(100, P.graded / P.target * 100).toFixed(1) + '%'})]));
+  pc.appendChild(el('div', {style: 'font-size:13px;color:var(--ink2)'}, [el('b', {style: 'color:var(--ink)', text: String(P.graded)}), ' of ' + P.target + ' graded · ' + (P.graded >= P.target ? 'enough to start judging' : 'too early to judge')]));
+  var rec = P.wins + '–' + P.losses + (P.pushes ? '–' + P.pushes : '');
+  pc.appendChild(el('div', {cls: 'kv'}, [
+    el('div', {}, [el('b', {text: isNum(P.avg_clv_pts) ? s2(P.avg_clv_pts) + ' pts' : DASH}), 'Avg closing-line value (' + P.with_close + ' with a close)']),
+    el('div', {}, [el('b', {text: P.graded ? rec : DASH}), 'Record (simulated, 1 unit each)'])]));
+
+  /* roadmap */
+  var nx = document.getElementById('next');
+  nx.appendChild(el('h3', {text: 'What I’m testing next'}));
+  nx.appendChild(el('p', {cls: 'cap', text: 'Model ' + M.model_version + ' finalised ' + longDate(M.model_finalised)}));
+  var ul = el('ul', {cls: 'next'});
+  (D.roadmap || []).forEach(function(i){ ul.appendChild(el('li', {}, [el('span', {cls: 'st ' + (i.status === 'Done' ? 'done' : 'todo'), text: i.status}), i.text])); });
+  nx.appendChild(ul);
+})();
+
+/* ---------- games tab (sortable table; details drawer arrives in step 3) */
+(function gamesTab(){
+  var games = D.games || [];
+  document.getElementById('g-sub').textContent = dayTitle(M.game_date) + ' · ' + games.length + ' game' + (games.length === 1 ? '' : 's');
+  document.getElementById('games-table').appendChild(games.length ? slateTable(games) : el('div', {cls: 'card empty', text: 'No games today.'}));
+})();
+
+/* ---------- track record (headline + seasons + ledger; charts arrive in step 3) */
+(function record(){
+  var body = document.getElementById('record-body');
+  document.getElementById('r-sub').textContent = 'How the model has done against the betting market, measured the same way every season.';
+  if (!S){ body.appendChild(el('div', {cls: 'card empty', text: 'No replay yet.'})); return; }
+  body.appendChild(el('div', {cls: 'card'}, [
+    el('h3', {style: 'font-size:20px', text: S.gap > 0 ? 'Does the model beat the market? Not yet.' : 'Does the model beat the market? This season, yes.'}),
+    el('p', {cls: 'cap', text: TR.season + ' replay: every game this season projected with only what was known before tip, using today’s settings (tuned on 2021–24).'}),
+    el('div', {cls: 'big'}, [
+      el('div', {}, [el('b', {cls: 'c-model', text: f2(S.model_mae)}), 'Model: average miss, pts']),
+      el('div', {}, [el('b', {cls: 'c-market', text: f2(S.close_mae)}), 'Closing line: average miss, pts']),
+      el('div', {}, [el('b', {cls: S.gap > 0 ? 'c-bad' : 'c-good', text: s2(S.gap)}), S.gap > 0 ? 'Gap (model worse)' : 'Gap (model better)']),
+      el('div', {}, [el('b', {text: String(S.games)}), 'Games'])])]));
+  var seasons = TR.seasons || [];
+  var t = el('table', {cls: 'data'});
+  t.appendChild(el('thead', {}, [el('tr', {}, ['Season', 'Use', 'Games', 'Model miss', 'Close miss', 'Gap'].map(function(h, i){ return el('th', {cls: i < 2 ? 'l' : null, scope: 'col', text: h}); }))]));
+  var tb = el('tbody');
+  seasons.forEach(function(s){ tb.appendChild(el('tr', {}, [s.season, s.use, String(s.games), f2(s.model_mae), f2(s.close_mae), s2(s.model_mae - s.close_mae)].map(function(v, i){ return el('td', {cls: i < 2 ? 'l' : null, text: v}); }))); });
+  t.appendChild(tb);
+  body.appendChild(el('h2', {text: 'Average miss on the final margin, by season'}));
+  body.appendChild(el('div', {cls: 'tablewrap'}, [t]));
+  var L = D.paper_forecasts || [], P = D.paper_summary;
+  body.appendChild(el('h2', {text: 'Paper forecasts since ' + shortDate(P.since) + ' (Model ' + M.model_version + ')'}));
+  body.appendChild(el('p', {cls: 'sub', text: P.logged + ' logged · ' + P.graded + ' graded · ' + P.with_close + ' with a close' + (isNum(P.avg_clv_pts) ? ', average closing-line value ' + s2(P.avg_clv_pts) + ' pts' : '') + (isNum(P.simulated_units) ? ' · ' + s2(P.simulated_units) + ' units simulated, 1 unit per graded pick' : '') + '.'}));
+  var lt = el('table', {cls: 'data'});
+  lt.appendChild(el('thead', {}, [el('tr', {}, ['Date', 'Game', 'Market', 'Side', 'Line taken', 'Price', 'Close', 'CLV pts', 'Result'].map(function(h, i){ return el('th', {cls: i < 4 ? 'l' : null, scope: 'col', text: h}); }))]));
+  var lb = el('tbody');
+  L.slice().reverse().forEach(function(x){
+    var sp = x.market === 'spread';
+    lb.appendChild(el('tr', {}, [shortDate(x.game_date), x.game, sp ? 'Spread' : 'Total', x.side, sp ? lineExact(x.line) : f1(x.line), price(x.price),
+      sp ? lineExact(x.close_line) : (isNum(x.close_line) ? ((Math.abs(x.close_line * 2) % 1) ? f2(x.close_line) : f1(x.close_line)) : DASH),
+      s2(x.clv_pts), {W: 'Won', L: 'Lost', P: 'Push'}[x.result] || DASH].map(function(v, i){ return el('td', {cls: i < 4 ? 'l' : null, text: v}); })));
+  });
+  lt.appendChild(lb);
+  body.appendChild(L.length ? el('div', {cls: 'tablewrap'}, [lt]) : el('div', {cls: 'card empty', text: 'No paper forecasts logged yet.'}));
+  body.appendChild(el('p', {cls: 'sub', style: 'margin-top:14px', text: 'More charts (rolling accuracy, results by size of disagreement, error distribution) are on the way.'}));
+})();
+
+/* ---------- how it works */
+(function how(){
+  var b = document.getElementById('how-body'), W = M.params || {};
+  function h2(t){ b.appendChild(el('h2', {text: t})); }
+  function p(t){ b.appendChild(el('p', {text: t})); }
+  p('Every day an automated pipeline collects the latest NBA data, rates every team, adjusts for who is expected to play, projects each game’s margin and total, and compares that with the betting market. A spreadsheet re-does every calculation independently, and nothing is published unless the two agree.');
+  h2('The daily pipeline');
+  var steps = el('div', {cls: 'steps'});
+  [['Collect', 'Box scores, injury reports and betting lines from public sources.'],
+   ['Rate teams', 'Points scored and allowed per 100 possessions, recent games weighted more, adjusted for opponent.'],
+   ['Who plays', 'Each listed player gets a chance of playing; minutes are reshared and the rating adjusts.'],
+   ['Project', 'Margin and total for each game, with home court and back-to-backs.'],
+   ['Compare', 'Blend toward the market’s own ratings, then measure the gap to tonight’s line.'],
+   ['Check & publish', 'Excel recalculates every number; the page updates only if both match to 0.01.']].forEach(function(s){ steps.appendChild(el('div', {cls: 'step'}, [el('b', {text: s[0]}), s[1]])); });
+  b.appendChild(steps);
+  b.appendChild(el('p', {cls: 'muted', text: 'Runs at 9:17 AM, 5:47 PM, 6:53 PM and 9:53 PM ET on GitHub Actions.'}));
+  h2('Data sources');
+  var ul = el('ul');
+  [['ESPN', 'schedule, scores and box scores'], ['NBA official injury reports', 'who is out, doubtful, questionable or probable'],
+   ['sportsdataverse', 'historical play-by-play and box-score files'], ['The Odds API', 'spreads, totals and prices from US sportsbooks']].forEach(function(s){ ul.appendChild(el('li', {}, [el('b', {text: s[0]}), ': ' + s[1]])); });
+  b.appendChild(ul);
+  h2('The method in plain English');
+  var m = el('ul');
+  ['Team strength is points scored and allowed per 100 possessions. Recent games count more (a game ' + (W.half_life_days || 45) + ' days ago counts half as much as last night), and each result is adjusted for how good the opponent was.',
+   'Early in the season, ratings lean on last season, so a few hot games do not swing everything.',
+   'Injuries: each player listed on the official report gets a chance of playing (out 0%, questionable about ' + Math.round((W.play_prob_questionable || 0.626) * 100) + '%, probable ' + Math.round((W.play_prob_probable || 0.94) * 100) + '%). Minutes are reshared among the rest of the roster and the team rating moves with the value of who plays.',
+   'Home court is worth about ' + (W.hca_pts || 2) + ' points, adjusted per team; a back-to-back costs about ' + (W.b2b_penalty_pts || 3) + '.',
+   'The forecast is then blended with the market’s own view of each team: ' + Math.round((1 - (W.market_blend || 0.35)) * 100) + '% model and ' + Math.round((W.market_blend || 0.35) * 100) + '% market on margins, ' + Math.round((1 - (W.market_blend_total || 0.75)) * 100) + '% and ' + Math.round((W.market_blend_total || 0.75) * 100) + '% on totals.',
+   'A game becomes a tracked lean when the model and the market disagree by at least ' + M.min_gap_pts.spread + ' points on the spread or ' + M.min_gap_pts.total + ' on the total. It becomes a bet only if the expected return is also positive.'].forEach(function(t){ m.appendChild(el('li', {text: t})); });
+  b.appendChild(m);
+  h2('What the words on this page mean');
+  var dl = el('dl', {cls: 'defs'});
+  [['Projected score', 'The model’s points for each team. The difference is its line; the sum is its total.'],
+   ['Market line', 'The consensus line across sportsbooks at the time shown on each game (morning, pre-tip or closing).'],
+   ['Gap', 'How far the model is from the market, and which team or direction it points.'],
+   ['Cover chance', 'The chance the model’s side wins the bet, after the model is pulled toward the market. A bet at −110 needs 52.4% to break even.'],
+   ['Expected return', 'Average profit per unit staked if the cover chance is right, at the consensus price.'],
+   ['Tracked lean', 'A gap big enough to log, with a negative expected return. Recorded to measure the model, never staked.'],
+   ['Bet', 'A gap big enough to log and a positive expected return.'],
+   ['Closing line', 'The last line before tip. It is the sharpest public forecast there is, so it is the benchmark.'],
+   ['Closing-line value (CLV)', 'How much better the line taken was than the closing line. Beating the close over hundreds of forecasts is the usual test of a real edge.'],
+   ['Average miss', 'The average distance between a forecast margin and the real final margin, in points. Lower is better.'],
+   ['Replay', 'This season re-run game by game with today’s settings, using only what was known before each tip.']].forEach(function(d){ dl.appendChild(el('dt', {text: d[0]})); dl.appendChild(el('dd', {text: d[1]})); });
+  b.appendChild(dl);
+  h2('How it is tested');
+  p('Settings were tuned on the 2021–24 seasons, checked on 2024–25, and tested once on 2025–26. This season is out of sample. Every split is by date, never random, so the model never sees the future. If results ever beat the closing line by a wide margin, they are treated as a data leak until proven otherwise.');
+  h2('Versions');
+  p('Model ' + M.model_version + ' was finalised on ' + longDate(M.model_finalised) + '. Paper forecasts are counted from that date.');
+  h2('About');
+  b.appendChild(el('p', {}, ['Built by Evan Falke: data pipeline and model in Python (pandas, SciPy), an Excel workbook that independently re-calculates every number (LibreOffice), and scheduled runs on GitHub Actions. ',
+    el('a', {href: 'https://github.com/evan-falke', rel: 'noopener', text: 'GitHub →'})]));
+})();
+
+/* ---------- tabs (hash routes) */
+(function tabs(){
+  var names = ['tonight', 'games', 'record', 'how'];
+  function show(){
+    var h = (location.hash || '#tonight').slice(1); if (names.indexOf(h) < 0) h = 'tonight';
+    document.querySelectorAll('[data-panel]').forEach(function(p){ p.hidden = p.getAttribute('data-panel') !== h; });
+    document.querySelectorAll('nav a').forEach(function(a){ if (a.getAttribute('data-tab') === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.title = 'NBA Forecast Lab · ' + document.querySelector('nav a[data-tab="' + h + '"]').textContent;
+  }
+  window.addEventListener('hashchange', function(){ show(); window.scrollTo(0, 0); });
+  show();
+})();
+})();
+</script>
+</body></html>
